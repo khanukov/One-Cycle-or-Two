@@ -7,7 +7,9 @@
 \definecolor{accent}{HTML}{00665F}
 \newcommand{\PaperTitle}{Tight Space Bounds for Graph Connectivity in Random-Order Streams}
 \hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
- pdftitle={\PaperTitle},pdfdisplaydoctitle=true}
+ pdftitle={\PaperTitle},pdfdisplaydoctitle=true,
+ pdfsubject={Space complexity of connectivity in uniformly shuffled edge streams},
+ pdfkeywords={graph streaming, random order, connectivity, communication complexity, quantum streaming}}
 \ifdefined\Blind\hypersetup{pdfauthor={}}\else\hypersetup{pdfauthor={Dmitry Khanukov}}\fi
 \setlength{\parindent}{1.1em}
 \setlength{\parskip}{1.7pt plus .45pt}
@@ -44,16 +46,19 @@
 \vspace{6mm}
 \ifdefined\Blind\else
 \noindent{\sffamily\large Dmitry Khanukov}\par
-\noindent{\sffamily\small 29 December 2026}\par
+\noindent{\sffamily\small 29 December 2026\quad\textbar\quad
+\href{https://github.com/khanukov/One-Cycle-or-Two/tree/v1.0.0}{Source and verification materials (v1.0.0)}}\par
 \fi
 \vspace{12mm}
 \begin{list}{}{\setlength{\leftmargin}{0pt}\setlength{\rightmargin}{8mm}
   \setlength{\parsep}{6pt}\setlength{\itemindent}{0pt}}
 \item[] {\sffamily\bfseries\large\color{accent}Abstract}\par
 % BEGIN ABSTRACT
-For every fixed positive number of passes, deciding connectivity of an undirected graph on $N$ vertices from uniformly shuffled edge insertions requires $\Theta(N\log N)$ bits at any fixed worst-case error below $1/2$. This holds both for replaying one order and for independent shuffles. Even distinguishing one cycle of length $2s$ from two cycles of length $s$ requires this much space on a known bipartition with $s$ vertices per side, $s$ even. The same lower bound holds for a Hamilton path versus a path and a disjoint cycle.
+Keeping one component label per vertex uses $O(N\log N)$ bits on an undirected graph with $N$ vertices. We show that even answering the single question of whether the graph is connected costs $\Theta(N\log N)$ bits when the edges arrive in uniformly random order. This holds for every fixed positive number of passes and fixed worst-case error below $1/2$, whether the order is replayed or independently reshuffled.
 
-Replaying one shuffle for $p=o(\sqrt{s/\log s})$ passes costs $\Omega((s/p^2)\log(s/(p^2\log s)))$ bits. Below a sufficiently small multiple of this space, success on a fair mixture of uniformly labelled graphs is at most $1/2+\exp(-\Omega(s/p))$. We also give bounds for growing numbers of independent shuffles and for arbitrary input-independent orders of membership queries with bounded multiplicity. Both give superlinear space bounds for $\lfloor c\log\log s\rfloor$ reads with $0<c<1$.
+The lower bound already holds on bipartite graphs with $N=2s$ vertices and known sides of size $s$. For even $s$, the algorithm need only distinguish one cycle of length $2s$ from two cycles of length $s$. A second hard case is a Hamilton path versus a path and a disjoint cycle.
+
+Replaying one shuffle for $p=o(\sqrt{s/\log s})$ passes costs $\Omega((s/p^2)\log(s/(p^2\log s)))$ bits. Below a sufficiently small multiple of this space, success when the two shapes are equally likely and labels are uniform within each side is at most $1/2+\exp(-\Omega(s/p))$. We also give bounds for growing numbers of independent shuffles and for arbitrary input-independent orders of membership queries with bounded multiplicity. Both give superlinear space bounds for $\lfloor c\log\log s\rfloor$ reads with $0<c<1$.
 
 Four paths encode a permuted inner product. Matching the offsets of cuts on pairs of paths preserves the conditional law when we reconnect them. A likelihood bound for iterated permutations controls the resulting communication problem. A separate one-pass argument gives explicit space rates, also for quantum memory, and extends to prescribed lists of cycle lengths.
 % END ABSTRACT
@@ -77,7 +82,7 @@ small. We also ask what happens if the algorithm can choose in advance
 the order in which to inspect all possible edges.
 
 \sub{Inputs and cost}
-The two labelled sides have $s\ge4$ vertices each. Write $P_j,C_j$ for a
+The input is a bipartite graph with two known sides of $s\ge4$ vertices each. Write $P_j,C_j$ for a
 path and a cycle on $j$ vertices, and $+$ for disjoint union. Let
 $s_0=2\lfloor s/2\rfloor$. The two promises studied here are
 \[
@@ -256,10 +261,12 @@ ratios has expectation at most the number of transcripts. Collision
 estimates for alternating rounds then control the advantage even
 after the public classes have been fixed.
 
-Section~\ref{circuitssec} gives a separate matroid application.
-Section~\ref{quantum} derives the one-pass quantum bound from the
-same counting argument as the classical one by replacing the two
-posterior draws with an input and a measurement outcome.
+\sub{Reading guide}
+For the fixed-pass connectivity result, read the encoding in
+Section~\ref{graph} and then Sections~\ref{secip}--\ref{routing}.
+Sections~\ref{post}--\ref{insert} give the sharper one-pass estimates
+used in Section~\ref{quantum} for quantum memory.
+Section~\ref{circuitssec} is an optional application to matroids.
 
 \subsection{Relation to earlier bounds}
 \sub{Connectivity and stream order}
@@ -289,7 +296,8 @@ the disconnected case. The distinction matters. For two cycles versus
 one, treating the matchings as bijections $\alpha,\beta$ between the
 two sides, the number of graph cycles is the number $c$ of cycles
 of $\alpha^{-1}\beta$. On $s$ points its sign is $(-1)^{s-c}$, so one
-party can send a single sign bit. Random edge order does not supply
+party can send a single sign bit. See also the parity argument in
+\cite[Remark~3.6]{aksy}. Random edge order does not supply
 either matching as a unit.
 
 Chiplunkar, Kallaugher, Kapralov and Price~\cite[Theorem~4.1]{ckkp}
@@ -384,6 +392,7 @@ t+2,\ldots,2t+1&j\mapsto j&B^{Y_j}\text{ via one chain}\\
 \]
 Unspecified indices and lanes are unchanged. Figure~\ref{lanes}
 shows the five actions when both control bits are one.
+
 \begin{figure}[htbp]
 \centering
 \setlength{\unitlength}{1pt}%
@@ -463,7 +472,8 @@ Only the upper two lanes visit $j=\pi(i)$, where $B$ exchanges them.
 Tracing from the left gives the net action $(3\,4)$ at $i$.
 Crossings are not vertices.}\label{lanes}
 \end{figure}
- Write $L_a$ for lane $a$
+
+\noindent Write $L_a$ for lane $a$
 at the first left boundary at index 1, and $R_a$ for its counterpart
 at the last right boundary at index $k$.
 
@@ -1659,9 +1669,9 @@ range classes for inverses. This realizes precisely the conditional
 law of Lemma~\ref{route-reconnect}. With $r$ odd, the owners of
 the input maps are exactly the owners prescribed by the search.
 
-In the first two messages Alice and Bob send their placement indices
-for masks. For insertions Alice sends a dummy bit. In either case
-Bob sends only the $2m$ bits $X,Y$ for the controls. The record $F$
+For masks, Alice sends her placement index and Bob replies with his
+index followed by the $2m$ control bits $X,Y$. For insertions,
+Alice sends a dummy bit and Bob replies with $X,Y$. The record $F$
 already fixes $I,J$. Both parties place $X,Y$ in $x_I,y_J$ in
 increasing index order. Use independent public fair bits, fresh
 given $F$, for all other coordinates except one fixed position
@@ -2035,14 +2045,11 @@ transcript, so the proof gives no multipass quantum bound. Adaptive
 mask addresses and quantum access in superposition are outside the
 models considered here.
 
-The graph question grew out of a combined manuscript on tensor
-products. The present proofs are self-contained. Finite checks
-include reconnections with changing lengths, likelihood products for
-short protocols, the parity condition, and numerical tests of quantum
-measurements. They illustrate parts of the arguments. The bounds for
-all input sizes and protocols rely on the proofs.
+The accompanying finite tests check reconnections with changing
+lengths, likelihood products for short protocols, parity constraints
+and examples of quantum measurements.
 
-The accompanying Lean~4 file verifies the local lane action of
+The Lean~4 file verifies the local lane action of
 Lemma~\ref{paths}, the complement and parity identities in
 Lemma~\ref{count}, and the translation of offsets and window
 inequalities in Lemma~\ref{route-reconnect}. It does not formalize
@@ -2052,8 +2059,7 @@ the counting, probability, communication or quantum arguments.
 ChatGPT and Codex assisted with the constructions, proofs, literature
 searches, drafting, revision and finite checks. Other model runs
 reviewed intermediate arguments and suggested changes. The author is
-responsible for the manuscript. No full formalization or external
-peer review is claimed.
+responsible for the manuscript.
 
 \begin{thebibliography}{99}
 \raggedright

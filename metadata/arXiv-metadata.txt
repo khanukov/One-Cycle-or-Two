@@ -5,9 +5,11 @@ Authors
 Dmitry Khanukov
 
 Abstract
-For every fixed positive number of passes, deciding connectivity of an undirected graph on $N$ vertices from uniformly shuffled edge insertions requires $\Theta(N\log N)$ bits at any fixed worst-case error below $1/2$. This holds both for replaying one order and for independent shuffles. Even distinguishing one cycle of length $2s$ from two cycles of length $s$ requires this much space on a known bipartition with $s$ vertices per side, $s$ even. The same lower bound holds for a Hamilton path versus a path and a disjoint cycle.
+Keeping one component label per vertex uses $O(N\log N)$ bits on an undirected graph with $N$ vertices. We show that even answering the single question of whether the graph is connected costs $\Theta(N\log N)$ bits when the edges arrive in uniformly random order. This holds for every fixed positive number of passes and fixed worst-case error below $1/2$, whether the order is replayed or independently reshuffled.
 
-Replaying one shuffle for $p=o(\sqrt{s/\log s})$ passes costs $\Omega((s/p^2)\log(s/(p^2\log s)))$ bits. Below a sufficiently small multiple of this space, success on a fair mixture of uniformly labelled graphs is at most $1/2+\exp(-\Omega(s/p))$. We also give bounds for growing numbers of independent shuffles and for arbitrary input-independent orders of membership queries with bounded multiplicity. Both give superlinear space bounds for $\lfloor c\log\log s\rfloor$ reads with $0<c<1$.
+The lower bound already holds on bipartite graphs with $N=2s$ vertices and known sides of size $s$. For even $s$, the algorithm need only distinguish one cycle of length $2s$ from two cycles of length $s$. A second hard case is a Hamilton path versus a path and a disjoint cycle.
+
+Replaying one shuffle for $p=o(\sqrt{s/\log s})$ passes costs $\Omega((s/p^2)\log(s/(p^2\log s)))$ bits. Below a sufficiently small multiple of this space, success when the two shapes are equally likely and labels are uniform within each side is at most $1/2+\exp(-\Omega(s/p))$. We also give bounds for growing numbers of independent shuffles and for arbitrary input-independent orders of membership queries with bounded multiplicity. Both give superlinear space bounds for $\lfloor c\log\log s\rfloor$ reads with $0<c<1$.
 
 Four paths encode a permuted inner product. Matching the offsets of cuts on pairs of paths preserves the conditional law when we reconnect them. A likelihood bound for iterated permutations controls the resulting communication problem. A separate one-pass argument gives explicit space rates, also for quantum memory, and extends to prescribed lists of cycle lengths.
 
