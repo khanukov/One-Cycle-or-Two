@@ -5,7 +5,8 @@ import sys
 
 BASE = Path(__file__).resolve().parent
 CURRENT = ("switch", "decoder", "replica", "variance", "slots", "bounds", "cographic",
-           "gate", "profile", "weighted", "likelihood")
+           "profile", "weighted", "likelihood", "window", "integration")
+AUXILIARY = ("gate",)
 HISTORICAL = ("graph", "route", "construction", "suffix", "posterior")
 
 
@@ -31,6 +32,8 @@ if __name__ == "__main__":
         raise SystemExit("Optional argument: --quantum")
     for name in CURRENT:
         check(name)
+    for name in AUXILIARY:
+        check(name)
     for name in HISTORICAL:
         check("legacy/" + name)
-    print(f"{len(CURRENT)} current and {len(HISTORICAL)} historical suites passed")
+    print(f"{len(CURRENT)} current, {len(AUXILIARY)} auxiliary and {len(HISTORICAL)} historical suites passed")

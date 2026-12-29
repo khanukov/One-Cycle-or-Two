@@ -1,0 +1,3 @@
+Full joins: 64, bit 0: 42, bit 1: 22
+Graph traversals: 192, mask placements: 64, insertion passes: 128
+Three-slot order pairs: 36, each with 64 preimages

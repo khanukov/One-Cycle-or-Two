@@ -2,7 +2,7 @@ Resource type
 Publication / Preprint
 
 Title
-One Cycle or Two in a Random-Order Edge Stream
+Tight Space Bounds for Graph Connectivity in Random-Order Streams
 
 Creator
 Khanukov, Dmitry
@@ -12,11 +12,11 @@ Language
 English
 
 Description
-In a simple bipartite graph with s vertices per side and even s, distinguishing one cycle of length 2s from two disjoint cycles of length s requires Θ(s log s) bits in one pass over uniformly random edge insertions, for any fixed worst-case error below 1/2. The same asymptotic space suffices and is necessary for a Hamilton path versus a path and a disjoint cycle.
+For every fixed positive number of passes, deciding graph connectivity on N vertices in a uniformly shuffled edge insertion stream costs Θ(N log N) bits at fixed worst-case error below one half. The order can be replayed or independently redrawn. A hard special case on a known bipartition with s vertices per side, s even, asks whether there is one cycle of length 2s or two cycles of length s. The result also holds for a Hamilton path versus a path and a disjoint cycle.
 
-For a fair choice of the two graph shapes and uniform bipartite labelling, success is at most one half plus an exponentially small term below explicit space rates. A one-way bound holds for every fixed split of potential edges into parts of constant positive density. This also covers any input-independent distribution of mask orders. The proof encodes a permuted inner product using four paths and parity switches. Separate arguments give finite bounds for shuffled insertions and masks. An application determines the one-pass space for the tensor product of two circuits.
+For p passes replaying one uniform shuffle the lower bound is Ω((s/p²) log(s/(p² log s))) for p = o(√(s/log s)). Below a sufficiently small multiple of this space the advantage on uniformly labelled graphs with a fair choice of shape is exponentially small in s/p. Independent shuffles and input-independent mask words both have superlinear lower bounds for q = floor(c log₂ log₂ s) with fixed 0 < c < 1.
 
-For p passes replaying one uniform shuffle, the lower bound is Ω((s/p²) log(s/(p² log s))) when p = o(√(s/log s)). A separate argument gives Ω(s log s/p²) for p = o(log s) repetitions of any input-independent mask permutation. Every fixed positive number of passes over fresh independent shuffles costs Θ(s log s) bits. The one-pass bound also holds for quantum memory with classical stream access. We extend the argument to distinguishing lists of cycle lengths.
+The proof controls the likelihood of a transcript for iterated permutations and matches the offsets of cuts on pairs of paths. A separate one-pass argument gives explicit rates for classical and quantum memory and extends to prescribed lists of cycle lengths.
 
 Keywords
 graph streaming, random order, space complexity, connectivity, cycle detection, communication complexity, multipass streaming, quantum streaming

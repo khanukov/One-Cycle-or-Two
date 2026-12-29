@@ -2,10 +2,10 @@
 % For anonymous review, compile a wrapper defining \Blind before \input{main.tex}.
 \usepackage[margin=1in]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,xcolor,hyperref}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,graphicx,xcolor,hyperref}
 \definecolor{ink}{HTML}{122E48}
 \definecolor{accent}{HTML}{00665F}
-\newcommand{\PaperTitle}{One Cycle or Two in a Random-Order Edge Stream}
+\newcommand{\PaperTitle}{Tight Space Bounds for Graph Connectivity in Random-Order Streams}
 \hypersetup{colorlinks=true,urlcolor=accent,linkcolor=accent,citecolor=accent,
  pdftitle={\PaperTitle},pdfdisplaydoctitle=true}
 \ifdefined\Blind\hypersetup{pdfauthor={}}\else\hypersetup{pdfauthor={Dmitry Khanukov}}\fi
@@ -34,12 +34,13 @@
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{prop}[theorem]{Proposition}
 \newtheorem{cor}[theorem]{Corollary}
+\newtheorem*{connectivity}{Corollary (Graph connectivity)}
 \begin{document}
 \thispagestyle{empty}
 \vspace*{22mm}
 \noindent{\color{accent}\rule{12mm}{1.4pt}}\par\vspace{4mm}
-{\raggedright\color{ink}\sffamily\bfseries\fontsize{22}{26}\selectfont
-\noindent One Cycle or Two in a\\Random-Order Edge Stream\par}
+{\raggedright\color{ink}\sffamily\bfseries\fontsize{21}{25}\selectfont
+\noindent Tight Space Bounds for Graph\\Connectivity in Random-Order Streams\par}
 \vspace{6mm}
 \ifdefined\Blind\else
 \noindent{\sffamily\large Dmitry Khanukov}\par
@@ -50,23 +51,30 @@
   \setlength{\parsep}{6pt}\setlength{\itemindent}{0pt}}
 \item[] {\sffamily\bfseries\large\color{accent}Abstract}\par
 % BEGIN ABSTRACT
-In a bipartite graph with $s$ vertices on each side and $s$ even, the input is either one cycle of length $2s$ or two cycles of length $s$. Distinguishing these graphs with fixed error below $1/2$ requires $\Theta(s\log s)$ bits for any fixed positive number of passes over uniformly shuffled edge insertions. The same holds for a Hamilton path versus a path and a disjoint cycle.
+For every fixed positive number of passes, deciding connectivity of an undirected graph on $N$ vertices from uniformly shuffled edge insertions requires $\Theta(N\log N)$ bits at any fixed worst-case error below $1/2$. This holds both for replaying one order and for independent shuffles. Already on a known bipartition with $s$ vertices per side, $s$ even, the algorithm must distinguish one cycle of length $2s$ from two cycles of length $s$. The same lower bound holds for a Hamilton path versus a path and a disjoint cycle.
 
-For $p=o(\sqrt{s/\log s})$ passes over the same shuffle we prove a lower bound of order $(s/p^2)\log(s/(p^2\log s))$. Below a sufficiently small constant times this bound, success on a fair mixture of uniformly labelled graphs is at most $1/2+\exp(-\Omega(s/p))$. For membership masks we obtain $\Omega(s\log s/p^2)$ for $p=o(\log s)$ repetitions of any input-independent order. A fixed bound on the total reads of each address suffices for $\Omega(s\log s)$ space, even with different orders.
+Replaying one shuffle for $p=o(\sqrt{s/\log s})$ passes costs $\Omega((s/p^2)\log(s/(p^2\log s)))$ bits. Below a sufficiently small multiple of this space, success on a fair mixture of uniformly labelled graphs is at most $1/2+\exp(-\Omega(s/p))$. We also give bounds for growing numbers of independent shuffles and for arbitrary input-independent orders of membership queries with bounded multiplicity. Both give superlinear space bounds for $\lfloor c\log\log s\rfloor$ reads with $0<c<1$.
 
-Four paths encode a permuted inner product. Cutting them at selected edges and rejoining the pieces preserves the conditional distribution needed to embed many rounds of communication. A separate one-pass proof gives explicit rates, also for quantum memory, and extends to distinguishing prescribed lists of cycle lengths.
+Four paths encode a permuted inner product. Matching the offsets of cuts on pairs of paths preserves the conditional law when we reconnect them. A likelihood bound for iterated permutations controls the resulting communication problem. A separate one-pass argument gives explicit space rates, also for quantum memory, and extends to prescribed lists of cycle lengths.
 % END ABSTRACT
 \end{list}
 \clearpage
 \pagestyle{myheadings}
-\markright{\textcolor{ink}{\sffamily\small One cycle or two in a random-order edge stream}}
+\markright{\textcolor{ink}{\sffamily\small Graph connectivity in random-order streams}}
 
-\section{What must cross a cut?}
-A graph in which every vertex has degree two is a disjoint union of
-cycles. Suppose it has either one component or two of equal size.
-The degrees tell us nothing about this single bit. We ask how much
-memory the bit costs when the edges arrive in random order, and how
-much freedom to choose the order can help.
+\section{The cost of deciding connectivity}
+A component label for every vertex takes $O(N\log N)$ bits on an
+$N$-vertex graph. Can an algorithm save space if it needs just the
+one bit saying whether the graph is connected, sees the edges in
+uniformly random order and can make several passes?
+
+For any fixed number of passes the answer is no. Even if all degrees
+are two and the only alternatives are a single cycle and two cycles of
+equal size, the same space is necessary. We prove a stronger statement
+on a fixed distribution of inputs. With a sufficiently small constant
+fraction of this space, the advantage over guessing is exponentially
+small. We also ask what happens if the algorithm can choose in advance
+the order in which to inspect all possible edges.
 
 \sub{Inputs and cost}
 The two labelled sides have $s\ge4$ vertices each. Write $P_j,C_j$ for a
@@ -97,7 +105,7 @@ Logarithms are binary except for $\ln$.
 \begin{theorem}\label{gmain}
 For each promise in either model, the one-pass space at any fixed
 worst-case error $\eps<1/2$ is $\Theta_\eps(s\log s)$ bits.
-More precisely, on $\mathcal D_s$ the success probability is at most
+More precisely, for sufficiently large $s$, success on $\mathcal D_s$ is at most
 $1/2+\exp(-\Omega(s))$ if $S\le c\,s\log s$ for any fixed
 \[
  0<c<\begin{cases}
@@ -111,7 +119,7 @@ The constants in the exponent may depend on $c$.
 \begin{theorem}[Every fixed cut]\label{cut}
 Partition the $s^2$ addresses into early and late sets in any way,
 each with density at least a fixed $0<\alpha\le1/2$. Alice sees the early
-bits and Bob the late bits. For some $c_\alpha>0$, any randomized
+bits and Bob the late bits. For sufficiently large $s$ and some $c_\alpha>0$, any randomized
 one-way protocol with at most $2^{c_\alpha s\log s}$ possible messages to Bob has
 success at most $1/2+\exp(-\Omega_\alpha(s))$ on $\mathcal D_s$.
 For $\lfloor 3s^2/5\rfloor$ early addresses one may use any fixed
@@ -152,8 +160,8 @@ occurrences of any one address. All the bounds below concern the same
 two rows of the table and the same distributions $\mathcal D_s$.
 
 \begin{theorem}[Repeated reads]\label{multi}
-For classical algorithms there is an absolute $c>0$ such that the
-following bounds hold for either promise.
+Let $p,q$ be positive integers. For classical algorithms there is an absolute $c>0$ such that the
+following bounds hold for either promise for sufficiently large $s$.
 \begin{enumerate}
 \renewcommand{\labelenumi}{\textup{(\alph{enumi})}}
 \item For $p=o(\sqrt{s/\log s})$ passes replaying one uniform order
@@ -170,20 +178,53 @@ permutation of the mask,
  \quad\Longrightarrow\quad
  \Pr_{\mathcal D_s}[\text{correct}]\le\tfrac12+\exp(-\Omega(s/p)).
 \]
-\item For each fixed integer $q\ge1$, on any input-independent
-mask word of multiplicity at most $q$, or on $q$ fresh independent
-shuffles of the present edges, success is at most
-$1/2+\exp(-\Omega_q(s))$ if $S\le c_qs\log s$ for some $c_q>0$.
+\item For $q$ independent fresh shuffles of the present edges with
+$q^2 8^q\log s=o(s)$,
+\[
+ S\le c\frac{s}{q^2 2^q}\log\!\left(\frac{s}{q^2 8^q\log s}\right)
+ \quad\Longrightarrow\quad
+ \Pr_{\mathcal D_s}[\text{correct}]\le\tfrac12+\exp(-\Omega(s/(q2^q))).
+\]
+\item For any input-independent mask word of multiplicity at most $q$
+with $q^3=o(\log s)$,
+\[
+ S\le c\frac{s\log s}{q^4 2^q}
+ \quad\Longrightarrow\quad
+ \Pr_{\mathcal D_s}[\text{correct}]\le\tfrac12+\exp(-\Omega(s/(q^2 2^q))).
+\]
 \end{enumerate}
 Probabilities include the order randomness and all algorithm coins.
 \end{theorem}
 
 For example, (a) gives $\Omega_\delta(s\log s/p^2)$ for
-$p\le s^{1/2-\delta}$ with fixed $0<\delta<1/2$. Every fixed
-positive number of passes costs $\Theta_{p,\eps}(s\log s)$
-at fixed worst-case error below one half, for either replay or
-fresh shuffles. One pass already suffices for the upper bound.
-A mask word omitting addresses need not permit any correct algorithm.
+$p\le s^{1/2-\delta}$ with fixed $0<\delta<1/2$. Part (c) covers
+$q\le(1/3-\eta)\log s$ for every fixed $0<\eta<1/3$.
+For $q=\lfloor c_0\log\log s\rfloor$, $0<c_0<1$, both (c) and (d)
+give superlinear bounds since $(\log s)^{1-c_0}$ dominates every
+fixed power of $\log\log s$. An incomplete mask word need not permit
+any correct algorithm.
+
+\begin{connectivity}
+For every fixed positive pass count $p$ and fixed worst-case error
+$\eps<1/2$, deciding connectivity of a simple undirected graph on
+$N$ vertices in random-order insertion streams costs
+$\Theta_{p,\eps}(N\log N)$ bits, for both replay and fresh shuffles.
+With one pass over a classical stream and quantum memory the cost
+is $\Theta_\eps(N\log N)$ qubits.
+\end{connectivity}
+\begin{proof}
+Use the cycle promise on $N'=4\lfloor N/4\rfloor$ vertices.
+For $N=N'$ this follows directly from Theorem~\ref{multi}(a),(c)
+and, for quantum memory, Theorem~\ref{qmain}. Attach the remaining
+at most three vertices as leaves at a fixed vertex. This preserves
+connectivity. Inject the distinguishable new edges uniformly into
+distinct stream positions and fill the other positions in order.
+Each full permutation is equally likely. Reuse these positions for
+replay and redraw them independently for fresh shuffles. The reduction
+uses $O(\log N)$ extra bits including counters, also charged to the
+memory dimension in the quantum case. The upper bound maintains
+component labels and can ignore all but the first pass.
+\end{proof}
 
 \sub{Guide to the proofs}
 Sections~\ref{graph}--\ref{insert} prove the one-pass bounds with
@@ -207,16 +248,19 @@ of maximum degree two in the adjacency-list model. Their reduction
 orders whole vertex lists, exposing each edge at both endpoints.
 Chakrabarti, Cormode and McGregor~\cite[Theorem~6.4]{ccm} proved
 $\Omega(N/r)$ for connectivity in $r$ passes over uniformly random
-edge insertions. At fixed pass count we gain a logarithm even on the two promises
-above. For growing $p$ our bound has a different dependence on $p$.
-In particular we claim no improvement over the general connectivity
-bound throughout that range.
+edge insertions. At fixed pass count Theorem~\ref{multi}(a)
+gains a logarithm even on the two promises above. Their general
+connectivity bound does not establish the same lower bound under
+these promises. Comparing the two expressions for general connectivity
+under replay, ours is larger in order for $p=o(\log N)$, comparable
+at $p=\Theta(\log N)$ and smaller for $p=\omega(\log N)$ in our
+range. The distributional guarantee pertains to the promised inputs.
 
 \sub{Cycle promises}
 Gap cycle counting goes back to Verbin and Yu~\cite{vy}.
 For the one-or-many cycles problem of Assadi, Kol, Saxena and
 Yu~\cite[Problem~1 and Theorem~2]{aksy}, each party holds one perfect
-matching. Their revised theorem requires an odd number of cycles in
+matching. Theorem~2 of their arXiv v2 requires an odd number of cycles in
 the disconnected case. The distinction matters. For two cycles versus
 one, treating the matchings as bijections $\alpha,\beta$ between the
 two sides, the number of graph cycles is the number $c$ of cycles
@@ -257,7 +301,19 @@ of constant densities and gives exactly the two promised shapes.
 We use separate parity shares, an even-parity constraint and a choice
 of end connections. Lemma~\ref{count}
 uses a two-copy calculation related to Zhang's Lemmas~7.3 and~7.7.
-Section~\ref{secip} explains the relation to his multipass analysis.
+
+There is a second distinction in the communication estimate.
+Zhang's Lemma~7.7 controls the advantage exponentially on good events.
+The proof of his Theorem~7.1 charges an additional $1/10$ for one
+exceptional event. Theorem~C.1 gives a constant-error
+$\Omega_\eta(m\log m)$ bound for $r=O(m^\eta)$, $\eta<1$.
+Lemma~\ref{ip} below controls the \emph{unconditional} advantage by
+weighting the likelihood along the transcript. The budget is of order
+$m\log(m/(r\log m))$ up to $r=o(m/\log m)$. It can be smaller than
+$m\log m$ near the upper end, for example of order $m\log\log m$
+at $r=\lfloor m/\log^2 m\rfloor$. Lemma~\ref{restricted} also allows
+public constraints on individual bijections. We give the communication
+and graph reductions in full.
 
 \sub{Quantum streams}
 Voronova~\cite[Theorems~7.2 and~7.3]{voronova} proves linear
@@ -302,7 +358,88 @@ t+2,\ldots,2t+1&j\mapsto j&B^{Y_j}\text{ via one chain}\\
 2t+3,\ldots,3t+2&i\mapsto i&A^{X_i}\text{ via two fresh chains}
 \end{array}
 \]
-Unspecified indices and lanes are unchanged. Write $L_a$ for lane $a$
+Unspecified indices and lanes are unchanged. Figure~\ref{lanes}
+shows the five actions when both control bits are one.
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1pt}%
+\begin{picture}(445,112)
+\small\sffamily
+\put(10,79){\makebox(0,0){\small\color{ink}$1$}}
+\put(431,79){\makebox(0,0){\small\color{ink}$1$}}
+\put(10,61){\makebox(0,0){\small\color{ink}$2$}}
+\put(431,61){\makebox(0,0){\small\color{ink}$2$}}
+\put(10,34){\makebox(0,0){\small\color{ink}$3$}}
+\put(431,34){\makebox(0,0){\small\color{ink}$3$}}
+\put(10,16){\makebox(0,0){\small\color{ink}$4$}}
+\put(431,16){\makebox(0,0){\small\color{ink}$4$}}
+\put(64,102){\makebox(0,0){\normalsize\color{accent}$A$}}
+\put(28,79){\color{ink}\rotatebox[origin=l]{-32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(28,61){\color{ink}\rotatebox[origin=l]{-32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(28,34){\color{accent}\rotatebox[origin=l]{32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(28,16){\color{accent}\rotatebox[origin=l]{32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(136.5,102){\makebox(0,0){\normalsize\color{accent}$\pi$}}
+\put(100,79){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(100,61){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(100,34){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(100,16){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(210,102){\makebox(0,0){\normalsize\color{accent}$B$}}
+\put(173,79){\color{accent}\rotatebox[origin=l]{-13.6713}{\rule[-0.725pt]{76.1577pt}{1.45pt}}}
+\put(173,61){\color{accent}\rotatebox[origin=l]{13.6713}{\rule[-0.725pt]{76.1577pt}{1.45pt}}}
+\put(173,34){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.725pt]{74pt}{1.45pt}}}
+\put(173,16){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.725pt]{74pt}{1.45pt}}}
+\put(283.5,102){\makebox(0,0){\normalsize\color{accent}$\pi^{-1}$}}
+\put(247,79){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(247,61){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(247,34){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(247,16){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.725pt]{73pt}{1.45pt}}}
+\put(356,102){\makebox(0,0){\normalsize\color{accent}$A$}}
+\put(320,79){\color{accent}\rotatebox[origin=l]{-32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(320,61){\color{accent}\rotatebox[origin=l]{-32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(320,34){\color{ink}\rotatebox[origin=l]{32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(320,16){\color{ink}\rotatebox[origin=l]{32.0054}{\rule[-0.725pt]{84.9058pt}{1.45pt}}}
+\put(28,79){\color{ink}\circle*{4}}
+\put(28,61){\color{ink}\circle*{4}}
+\put(28,34){\color{accent}\circle*{4}}
+\put(28,16){\color{accent}\circle*{4}}
+\put(100,79){\color{accent}\circle*{4}}
+\put(100,61){\color{accent}\circle*{4}}
+\put(100,34){\color{ink}\circle*{4}}
+\put(100,16){\color{ink}\circle*{4}}
+\put(173,79){\color{accent}\circle*{4}}
+\put(173,61){\color{accent}\circle*{4}}
+\put(173,34){\color{ink}\circle*{4}}
+\put(173,16){\color{ink}\circle*{4}}
+\put(247,79){\color{accent}\circle*{4}}
+\put(247,61){\color{accent}\circle*{4}}
+\put(247,34){\color{ink}\circle*{4}}
+\put(247,16){\color{ink}\circle*{4}}
+\put(320,79){\color{accent}\circle*{4}}
+\put(320,61){\color{accent}\circle*{4}}
+\put(320,34){\color{ink}\circle*{4}}
+\put(320,16){\color{ink}\circle*{4}}
+\put(392,79){\color{ink}\circle*{4}}
+\put(392,79){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.625pt]{19pt}{1.25pt}}}
+\put(392,61){\color{ink}\circle*{4}}
+\put(392,61){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.625pt]{19pt}{1.25pt}}}
+\put(392,34){\color{accent}\circle*{4}}
+\put(392,34){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.625pt]{19pt}{1.25pt}}}
+\put(392,16){\color{accent}\circle*{4}}
+\put(392,16){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.625pt]{19pt}{1.25pt}}}
+\put(28,89){\makebox(0,0){\scriptsize\color{ink}$i$}}
+\put(100,89){\makebox(0,0){\scriptsize\color{ink}$i$}}
+\put(173,89){\makebox(0,0){\scriptsize\color{ink}$j$}}
+\put(247,89){\makebox(0,0){\scriptsize\color{ink}$j$}}
+\put(320,89){\makebox(0,0){\scriptsize\color{ink}$i$}}
+\put(392,89){\makebox(0,0){\scriptsize\color{ink}$i$}}
+\put(211,3){\makebox(0,0){\footnotesize\color{ink}Index $i$ on both bypass lanes}}
+\end{picture}
+\caption{One index with $X_i=Y_{\pi(i)}=1$. Read from left to right.
+Only the upper two lanes visit $j=\pi(i)$, where $B$ exchanges them.
+Tracing from the left gives the net action $(3\,4)$ at $i$.
+Crossings are not vertices.}\label{lanes}
+\end{figure}
+ Write $L_a$ for lane $a$
 at the first left boundary at index 1, and $R_a$ for its counterpart
 at the last right boundary at index $k$.
 
@@ -696,7 +833,7 @@ decision problem. To give their scale, the unrounded right side of
 ($r=1943,m=161$). These values follow by comparing
 $m!/(256\binom rm m^8)$ with the adjacent powers of two.
 
-\section{Two circuits of growing ranks}\label{circuitssec}
+\section{A matroid application to two circuits}\label{circuitssec}
 Write $C_m$ for a circuit of size $m$. A representation of it is unique
 up to scaling the vectors and changing basis. Over any field the vector
 configuration $C_m\otimes C_n$ represents the dual of the graphic matroid
@@ -773,10 +910,9 @@ success is at most $1/2+\exp(-\Omega(m))$.
 \end{lemma}
 
 \sub{Relation to the permutation method}
-Zhang~\cite[Section~7 and Appendix~C]{zhang} studies this composition
-of inner product with pointer chasing. His Theorem~C.1 gives an
-$\Omega_\eta(m\log m)$ bound at constant error for $r=O(m^\eta)$,
-$\eta<1$. We use the same cycle-count mechanism as in his Lemma~7.3,
+The problem and the use of H\"older's inequality for permutation
+collisions follow Zhang~\cite[Section~7 and Appendix~C]{zhang}.
+We use the same cycle-count mechanism as in his Lemma~7.3,
 Claim~7.4 and Lemmas~7.7 and~C.2. The change is to weight each
 transition by its realized likelihood. Two products, one for each
 parity of the round number, let us sum over all transcripts without
@@ -912,58 +1048,134 @@ most $2^{-m/3}$. For $r=o(m/\log m)$ this choice of $\lambda$
 diverges and is asymptotic to $\log(m/(r\log m))$, as required.
 \end{proof}
 
-\section{Routing through a prescribed order}\label{routing}
+\subsection{Permutations with prescribed classes}\label{classes}
+After cutting a stream we will know which pieces can follow each
+other. We need a bound that is uniform in this public information.
 
-We prove Theorem~\ref{multi}. The two players will simulate successive
-parts of the stream. Each of the permutations in Lemma~\ref{ip} must
-then be encoded by edges that only its owner needs to read. We first
-sample a graph with enough places for these permutations. We cut it
-at those places and prove that reconnecting the pieces according to
-the communication input preserves the distribution.
-
-\subsection{Two ways to assign edges}
-
-Let $u$ be an odd number of messages, starting with Alice and
-alternating, with Bob giving the answer. Set $r=u+2$. We use two
-experiments.
-\begin{itemize}
-\item For insertions, each present edge has a slot. Independently give
-each slot a fair color, Alice or Bob, and independently assign all slots
-distinct ranks by a uniform permutation. Read Alice's slots in increasing
-rank, then Bob's in increasing rank. Conditional on the graph construction,
-the order is uniform by symmetry of the slots. Each replay uses this same
-order. The two players simulate their own parts, exchanging the state
-$u=2p-1$ times. The boundary position is public.
-\item For masks, fix disjoint sets $E_A,E_B$ of addresses, each of size
-at least $\alpha s^2$, for fixed $0<\alpha\le1/2$. Alice alone sees the
-bits in $E_A$, Bob alone those in $E_B$, and both see every other bit.
-Colour an edge by its exclusive owner, leaving shared edges uncolored.
-We allow any $u$-message protocol with the above schedule and fixed
-message lengths.
-\end{itemize}
-Write $L$ for the total cost of the simulation or protocol before
-adding our two messages. Set $a=1$ for insertions and $a=\alpha$ for
-masks. Throughout the construction $r=O(\sqrt{s})$. Put
+\begin{lemma}[Restricted bijections]\label{restricted}
+For each of the $2r$ maps separately, partition its domain and range
+into at most $B$ matched classes, with the two classes in each match
+of equal size. Fix the partitions publicly. Choose independent uniform
+bijections within the matches, independently for all maps and of $X,Y$.
+Then~\eqref{strong} holds with $B h_\lambda$ in place of $h_\lambda$.
+In particular the absolute correlation is at most $2^{-m/3}$ if
+\begin{equation}\label{threshold}
+ \lambda=\log\frac{m}{128BrH_m}\ge2,\qquad L\le\lambda m/32 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Let $P$ be one such map. For any fixed permutations $R,T$ and $z\ge1$,
+expose the images of $RPT$ one at a time. The permutations $R,T$ only
+relabel the classes. If $j$ images in the current class remain, at
+most one choice closes a cycle. Indeed the current vertex ends an
+open path of the partial injection, possibly an isolated vertex, and
+a cycle requires its first vertex. Each cycle is counted once. For
+class sizes $n_b$ we thus have
 \[
- \beta=(a/2)^4,\qquad h=\lceil 8r/\beta\rceil,\qquad
- k=\left\lfloor\frac{s-2}{16+8h}\right\rfloor,\qquad
- K=2hk,\qquad m=\lfloor ak/32\rfloor .
+ \E z^{\kappa(RPT)}
+ \le \prod_b\prod_{j=1}^{n_b}\left(1+\frac{z-1}j\right)
+ \le \exp((z-1)B H_m).
 \]
-Thus $m=\Theta_a(k)=\Theta_a(s/r)$, $K=O_a(rm)$ and $K$ is at most
-polynomial in $k$. We work at sufficiently large $s$.
+The inverse map has the same description with the partitions
+exchanged. Use this moment twice for $K$, by independence, and for
+$K_1$ fix one of the two random maps before using it on the other.
+These are moments under the original law, before weighting by the
+posterior density.
 
-\sub{Bundles of four paths}
-Use Section~\ref{graph} with $t=1$, $d=5$, writing $x,y$ for its
-controls to reserve $X,Y$ for Lemma~\ref{ip}. Independently of the
-uniform $\pi$ and controls, draw a uniform positive composition
-$\ell_1+\cdots+\ell_k=K$. For each $i$ and $j=\pi(i)$, replace each
-of the two forward and two return permutation edges by a path of
-$2\ell_i-1$ edges through fresh vertices. Regard all four paths as
-running from the $i$ end to the $j$ end, reversing the return paths
-for this description. These four paths form a \emph{bundle}. A
-\emph{gate} is the quadruple of edges at a common odd position in
-the bundle. There are $K$ gates. All their endpoints are distinct,
-since successive odd positions are separated by an even edge.
+In round $i$ take $N_i$ to be the number of allowed pairs and
+$D_i=N_i Q_i(U_i)$. The input mass $\prod_i N_i^{-1}$ cancels
+$\prod_i N_i$ in~\eqref{budget}. The transcript still restricts the two
+players to a product and $Q_r$ is uniform on its remaining support.
+Thus~\eqref{weight} and both parity products use $B h_\lambda$
+throughout. Finally $\lambda r B h_\lambda\le m/(64\ln 2)$ under
+\eqref{threshold}, giving the stated exponent as in Lemma~\ref{ip}.
+\end{proof}
+
+\section{Routing through a prescribed order}\label{routing}
+Each hidden bijection must be carried entirely by edges its owner
+alone reads. Looking for four such edges at the same depth wastes
+most of the paths when ownership is rare. Instead we search one
+strand at a time, remembering the distance between two successes.
+Strands with matching distances can exchange tails. Lemma~\ref{restricted}
+lets us reveal those distances publicly.
+
+\subsection{Which edges can carry a private input?}
+Let $u$ be an odd number of alternating messages of prescribed
+lengths, starting with Alice, with Bob giving the answer. Write $L$
+for their total length and set $r=u+2$ to allow two setup messages.
+The parameter $W$ measures the cost of finding an edge usable by one
+player.
+
+\sub{Insertions}
+Give every present edge a slot. In each new shuffle draw a fair color
+(Alice or Bob) independently per slot, and independently rank all slots
+by a uniform permutation. Read Alice's slots first and Bob's second,
+in increasing rank within each part. For a fixed order of $M$ slots
+and split after $j$ slots the colors are forced and the ranks admit
+$\binom Mj$ interleavings. Summing gives $2^M$ preimages of each
+order. Reuse these choices on replay and redraw them independently
+on fresh passes. An edge is usable by a player if it has that player's
+color on \emph{every} pass, an event of probability $1/W$. Thus
+\[
+ (u,W)=(2p-1,2)\quad\text{on replay},\qquad
+ (u,W)=(2q-1,2^q)\quad\text{on fresh shuffles}.
+\]
+Pass the state across each split and between passes, even for empty
+parts. Split positions will be public.
+
+\sub{Masks}
+Fix disjoint exclusive sets $E_A,E_B$ of addresses, each of size
+at least $\alpha s^2$, $0<\alpha\le1/2$. A player sees all bits except
+those in the other exclusive set. An edge is usable by a player
+precisely in its exclusive set. Put $W=\lceil 2/\alpha\rceil$.
+For a replayed mask take the first $\lfloor s^2/2\rfloor$ addresses
+and the rest as exclusive sets, with $\alpha=1/3$ and $u=2p-1$.
+
+\sub{A word of multiplicity at most $q$}
+Fix the tape, including the input-independent word. Append one ignored
+read of each omitted address. With $N=s^2$ and $D=4q^2$, partition
+the resulting word into $D$ intervals of length at most
+$\lceil qN/D\rceil$, allowing empty intervals. Give each interval an
+independent fair color. An address $i$ touching the set $J_i$ of
+intervals receives weight $2^{|J_i|-q}\le1$. Let $X_*,Y_*$ be the
+total weights of addresses seen exclusively by Alice and exclusively
+by Bob. Both have mean $\mu=N2^{-q}$.
+
+Each ordered pair with disjoint interval sets contributes $4^{-q}$
+to $\E[X_*Y_*]$. The others contribute zero. Each address shares
+an interval with at most $q\lceil qN/D\rceil\le N/4+q$ addresses,
+including itself. For $q<N/4$ this gives $\E[X_*Y_*]>\mu^2/2$.
+If $\min(X_*,Y_*)\le\mu/4$ always held, then
+$X_*Y_*\le(\mu/4)(X_*+Y_*)$, a contradiction in expectation.
+Fix a coloring with both counts at least $\mu/4$. Take
+\[
+ \alpha=2^{-q-2},\qquad W=2^{q+3},\qquad u=4q^2+1 .
+\]
+Simulate the intervals of each color locally. Combine consecutive
+intervals of one color and add dummy messages as needed for Alice to
+start and Bob to output. This costs at most $u\lceil S\rceil$ bits.
+The split depends only on the word.
+
+\subsection{Two pairs of paths per source}
+In all four cases set
+\begin{equation}\label{routing-scales}
+ h=48rW,\qquad k=\left\lfloor\frac{s-2}{16+8h}\right\rfloor,\qquad
+ K=2hk,\qquad m=\lfloor k/32\rfloor .
+\end{equation}
+We use $k/\log s\to\infty$, checked below. In particular
+$m=\Theta(k)=\Theta(s/(rW))$. Use Section~\ref{graph} with $t=1$
+and $d=5$, writing $x,y$ for the controls. Independently of them
+and of the uniform permutation $\pi$, draw two independent
+uniform positive compositions $\sum_i\ell_i^+=\sum_i\ell_i^-=K$
+with $k$ parts each.
+
+For $j=\pi(i)$ replace the two forward permutation edges by paths
+of $2\ell_i^+-1$ edges each and the two return edges by paths of
+$2\ell_i^--1$ edges each, through fresh vertices. These four paths
+form a bundle. Orient all of them from $i$ to $j$ for cutting,
+including the return paths. On each strand number only the odd edges,
+starting at one. They have pairwise disjoint endpoints over all
+bundles. There is an even edge between consecutive numbered edges.
 
 The open graph now uses $20k+4(K-k)=16k+4K$ vertices on each side.
 Use the four closing paths of Section~\ref{graph} with
@@ -975,7 +1187,7 @@ each of $\{1,2\}$ and $\{3,4\}$, since the net action of an index
 preserves these pairs. The first switch group swaps the pairs or
 leaves them fixed, and the middle switch acts within a pair. Each
 cycle therefore traverses one forward and one return path at index
-$i$, gaining exactly $4(\ell_i-1)$ vertices. Both cycles have order
+$i$, gaining exactly $2(\ell_i^+-1)+2(\ell_i^--1)$ vertices. Both cycles have order
 $s_0$. For $b=0$ there is still a single cycle. For the path promise
 delete $R_3L_2$ and, when $s$ is odd, add the two-edge tail at $L_2$.
 
@@ -985,166 +1197,359 @@ calculation and transitivity in Section~\ref{graph}. The same holds
 with the insertion order included. A switch has two slots keyed by
 its two left vertices, independent of its control. Every other slot
 is the position of an edge in the construction. We can therefore
-postpone all choices of $x,y$ until after selecting gates.
+postpone all choices of $x,y$ until after selecting cuts.
 
-\sub{Selection}
-A gate has an owner's color if all four edges have that color.
-In each bundle greedily seek the sequence of owners of
+\subsection{Searching in windows}\label{windows}
+In each pair separately seek the sequence of owners of
 \[
- A_1,\ldots,A_r, B_r^{-1},\ldots,B_1^{-1}.
+ A_1,\ldots,A_r,\ B_r^{-1},\ldots,B_1^{-1}
 \]
-The owner is Alice for odd subscripts and Bob for even ones. Take the
-first gate of the next required color after the previous choice.
-Scan the entire bundle if necessary. Select the first $m$ successful
-source indices in numerical order and mark the $2r$ chosen gates of
-each. Declare failure if there are too few.
+in that order. Odd subscripts belong to Alice and even ones to Bob.
+Both middle steps belong to Alice. A step marks one odd edge on
+each strand in the pair. Write $j$ for the common pointer, initially 1.
+All indices below count odd edges only.
+\begin{enumerate}
+\item On the first strand find the earliest usable position $a$ in
+$[j,j+W-1]$ for the current owner. If none exists, retry that owner
+from $j+W$.
+\item On the second strand find the earliest usable position $b$ in
+$[a+1,a+W]$. If none exists, discard $a$ and retry the same owner
+from $a+W+1$.
+\item On success mark $a,b$, record the offset $b-a\in[1,W]$ and
+continue with the next owner from $b+1$.
+\end{enumerate}
+Use the available part of a window at the end of a strand, accepting a
+success immediately. Search until done or out of positions. Select
+the first $m$ sources in increasing order that complete all $2r$
+steps in both pairs. For each selected step keep the two offsets
+$(d^+,d^-)$ for its forward and return pairs. The depth $h$ below
+is used only for the probability estimate.
 
-\begin{lemma}\label{route-selection}
-Selection fails with probability at most $\exp(-\Omega_a(k))$.
+\begin{lemma}[Enough sources]\label{route-selection}
+The probability of finding fewer than $m$ such sources is at most
+$\exp(-\Omega(k))$.
 \end{lemma}
 \begin{proof}
-Independent geometric lengths on the positive integers with parameter
-$\rho=k/K=1/(2h)$ give the desired composition conditional on sum $K$.
-Each length is at least $h$ with probability
-$(1-\rho)^{h-1}>1/2$. The probability of fewer than $k/3$ such lengths
-is exponentially small in $k$ by Chernoff's bound. Conditioning costs
-at most a polynomial factor, since
+\sub{Lengths}
+Start with independent geometric lengths on the positive integers
+with parameter $\rho=1/(2h)$. For a single composition,
 \[
- \Pr[\text{sum}=K]=\rho\Pr[\operatorname{Bin}(K,\rho)=k]
- \ge \rho/(K+1),
+ \Pr\left[\sum_i\ell_i=K\right]
+ =\rho\Pr[\operatorname{Bin}(K,\rho)=k]\ge\rho/(K+1),
 \]
-where $k$ is a mode of the binomial law.
+since $k=K\rho$ is a mode. Conditioning on the sum gives exactly the
+uniform positive composition. Before conditioning, both lengths at a
+source are at least $h$ with probability $(1-\rho)^{2h-2}>1/4$.
+By Chernoff the probability of fewer than $k/8$ such sources is at
+most $\exp(-k/32)$. Conditioning on both sums multiplies this bound
+by at most $[2h(K+1)]^2$, leaving $\exp(-\Omega(k))$.
 
-Fix $\pi$ and lengths with at least $k/3$ long bundles. For the estimate
-only, expose the first $h$ gates of each of the first
-$n=\lfloor ak/8\rfloor$ long bundles in turn. In the insertion experiment
-each gate has the required color with conditional probability $1/16$.
-For masks expose endpoint labels one edge at a time. At most $4hn$
-labels on each side have been used, so at least
-$\alpha s^2-8hns\ge\alpha s^2/2$ pairs of either exclusive color
-remain, using $8hn\le\alpha hk\le\alpha s/8$. Each next pair is
-uniform among the remaining pairs. Thus in both experiments the next
-gate matches with conditional probability at least $\beta$.
+\sub{Fresh tests}
+Fix the lengths and $\pi$. Consider the first $n=\lfloor k/8\rfloor$
+sources of the required lengths and truncate each search to its first
+$h$ positions. A completed truncated search also succeeds without
+truncation. For insertions each new test succeeds with probability
+$1/W$ conditionally on all previous tests. For masks the tests expose
+pairs of fresh vertex labels. We control depletion without conditioning
+on a future density event.
 
-By using a fresh uniform random number for each conditional trial,
-the number of matches dominates a binomial count with parameters
-$h,\beta$ until $2r$ matches have been obtained. As $h\beta\ge8r$,
-the conditional probability a bundle fails is at most
-$\exp(-9r/4)$ by Chernoff's bound. The same coupling across bundles
-gives at least as many successes as $\operatorname{Bin}(n,3/4)$.
-The probability of fewer than $m$ is $\exp(-\Omega_a(k))$.
+The potential tests use a fixed set of $M=4hn\le s/16$ positions
+on each side. For either exclusive set of density $p_*\ge\alpha$,
+give each label on a side weight equal to its degree in that set
+divided by $s$. The weights lie in $[0,1]$ and have mean $p_*$.
+Their sum $Z$ on the $M$ positions satisfies
+\[
+ \E\exp(Z)\le(1+(e-1)p_*)^M,\qquad
+ \Pr[Z>p_*s/4]\le\exp(-p_*s/8).
+\]
+For the first inequality, the mean product of $M$ exponentiated
+weights sampled without replacement is at most the $M$th power of
+their mean, by Maclaurin's inequality for elementary symmetric means.
+Use $e^x\le1+(e-1)x$ on $[0,1]$. The second inequality follows by
+Markov and $(e-1)/16<1/8$.
+
+Monitor the four running sums (two sets and two sides) on exposed
+positions. Until a threshold is exceeded, at most half the original
+pairs in either set have been lost, by summing degrees at exposed
+vertices. The next pair is uniform on the remaining Cartesian product,
+so the conditional success probability is at least $\alpha/2\ge1/W$.
+In an auxiliary process declare every later test successful after a
+threshold violation. The probability of any change is at most
+$4\exp(-\alpha s/8)$, since each exposed set lies in the fixed set
+of positions and all weights are nonnegative.
+
+\sub{Counting successes}
+Each full window succeeds conditionally with probability at least
+$1-(1-1/W)^W\ge1-e^{-1}$. Thus a two-window attempt succeeds with
+probability greater than $1/3$. Each attempt advances by at most
+$2W$, so $24r$ full attempts fit unless the $2r$ steps are already
+complete. Using a fresh uniform random number to realize each
+conditional trial couples the count up to that target from below
+with $\operatorname{Bin}(24r,1/3)$ stopped at $2r$. The probability
+of missing the target is at most $\exp(-9r/4)$ by Chernoff.
+For $r\ge3$ the union bound over the two pairs is less than $1/4$.
+The same conditional coupling across sources gives at least $m$
+successes except with probability $\exp(-\Omega(k))$, since
+$m\le n/4$. In the mask case $k=O(\alpha s)$, so the depletion error
+fits this bound as well.
 \end{proof}
 
-\subsection{The conditional distribution after cutting}
-
-On success let $I$ be the selected sources and $J=\pi(I)$. Remove
-only the marked gates. Each selected bundle leaves $2r+1$ ordered
-pieces, each consisting of four corresponding path fragments. A
-fragment can consist of a single vertex. Keep the following record $F$.
+\subsection{What can be reconnected?}
+On success let $I$ be the selected sources and $J=\pi(I)$. At each
+of the $2r$ steps remove the four marked edges of each selected
+bundle. Each bundle leaves $2r+1$ pieces in order, each containing
+four path fragments. Their lengths may differ. Keep a public record
+$F$ as follows.
 \begin{itemize}
-\item Keep all unselected bundles, $I,J$, and the rest of the
-construction outside the selected bundles with switch controls blank.
-\item Keep the pieces at each level, including local vertex orders,
-lane identities and lengths. Number the first and last levels by
-increasing $I,J$ respectively. Number each internal level by an
-independent uniform permutation of its $m$ pieces. Erase the original
-associations between levels, absolute cut positions, full lengths of
-selected bundles and any original internal vertex names.
-\item For insertions keep all vertex labels and all slot colors and
-ranks. Attach the slot of each removed edge to its endpoint towards
-the source, also on return paths. Keep other slots at their local
-positions. Discard all former global slot names.
-\item For masks keep all labels except those on endpoints of marked
-gates. Keep the latter only as four unordered pools indexed by owner
-and bipartite side. Endpoint positions remain distinct. All incident
-edges in the record refer to these positions without their erased labels.
+\item Keep $I,J$, all unselected bundles and everything outside the
+bundles, with the switch controls blank.
+\item Keep local vertex orders, lane identities and lengths. On both
+banks of each cut store the pair of offsets for that step. Number the
+first and last levels by increasing $I,J$ respectively. Give each
+internal level an independent uniform numbering of its $m$ pieces.
+Erase the original associations between levels, full lengths of
+selected bundles, absolute cut positions and original internal names.
+\item For insertions keep all labels and all colors and ranks for
+every shuffle. The slot of a removed edge stays at its endpoint toward
+the source, also on return paths. Other slots stay at their local
+positions. Forget the global slot names.
+\item For masks erase the vertex labels at both ends of every removed
+edge, retaining four unordered pools by owner and bipartite side.
+Each incident edge still refers to its numbered local vertex.
 \end{itemize}
 
-\begin{lemma}\label{route-reconnect}
-Conditional on any such record, the $2r$ bijections between successive
-levels are independent uniform permutations of $[m]$. In the mask
-experiment, given these bijections, the missing placements are
-independent across owners and uniform among placements giving every
-marked gate its required color.
+\begin{lemma}[Conditional law of the joins]\label{route-reconnect}
+Given any successful record $F$ of positive probability, the $2r$
+joins between successive levels are independent uniform bijections
+matching equal offset pairs. Each join acts on all four strands
+together and has at most $B=W^2$ classes. For masks, conditional on
+these joins, the missing labels are independent across owners and
+uniform among placements giving every marked edge its required color.
 \end{lemma}
 \begin{proof}
-Join successive levels by arbitrary bijections, matching corresponding
-lanes. The cuts are at odd edges, so every join respects the sides.
-The two outer fragments of a strand have odd vertex counts and each
-internal fragment has even vertex count. Thus each new bundle again
-has four equal odd edge lengths, with the same total of $K$ gates
-over all bundles. Local odd edges remain at odd positions.
+Any original completion matches the recorded offsets. Conversely, take
+any such joins and any admissible placement of labels. We check that
+this yields a completion with the same record.
 
-For insertions every new gate retains its four colors and ranks.
-For masks take any placement giving the required colors. Before
-each marked gate, the entire run skipped while looking for that
-color lies in the preceding piece. Its gates retain their colors
-because they share no endpoints with removed edges. Even edges can
-change addresses freely. The greedy rule therefore selects exactly
-the new joins. The unselected bundles are unchanged, so the first
-$m$ successful sources are still $I$. This is why selection used
-no bound on the depth of a cut.
+\sub{Lengths}
+In one pair, the two incoming cuts of a piece were at $a,b$ and are
+now at $a',b'$. Equality $b'-a'=b-a$ translates both strands by the
+same number of odd positions $\Delta'=a'-a=b'-b$. The local lengths
+are unchanged, so the outgoing offset also agrees. Start at offset
+zero and apply this argument at each successive join. At the end
+the offset is again zero. Hence the new lengths in each pair agree
+(Figure~\ref{tails}). Every cut was at an odd edge, so the bipartite
+sides and local parities agree. Each of the two composition sums
+remains $K$ since all fragments and all joins are used once.
 
-Each completion recovers a unique original sample. Following the
-joins from the numbered sources recovers $\pi$, all lengths and
-each auxiliary numbering of internal pieces, even if some pieces
-look identical. Reading along the resulting strands restores the
-labels in their original vertex roles and, for insertions, the
-color and rank at every slot. These operations invert the cutting
-procedure. All samples have equal mass since the composition is
-uniform at fixed sum, all numberings are uniform, and the number of
-slots is constant. In particular, moving ranks with the source
-endpoints gives precisely one rank permutation for each proposed
-list of joins in the insertion experiment.
+\begin{figure}[htbp]
+\centering
+\setlength{\unitlength}{1pt}%
+\begin{picture}(445,134)
+\small\sffamily
+\put(109,125){\makebox(0,0){\small\color{ink}\bfseries Before the cut}}
+\put(39,107){\makebox(0,0){\scriptsize\color{ink}1}}
+\put(55,107){\makebox(0,0){\scriptsize\color{ink}2}}
+\put(71,107){\makebox(0,0){\scriptsize\color{ink}3}}
+\put(87,107){\makebox(0,0){\scriptsize\color{ink}4}}
+\put(103,107){\makebox(0,0){\scriptsize\color{ink}5}}
+\put(119,107){\makebox(0,0){\scriptsize\color{ink}6}}
+\put(135,107){\makebox(0,0){\scriptsize\color{ink}7}}
+\put(151,107){\makebox(0,0){\scriptsize\color{ink}8}}
+\put(167,107){\makebox(0,0){\scriptsize\color{ink}9}}
+\put(17,89){\makebox(0,0){\scriptsize\color{ink}I}}
+\put(39,89){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{16pt}{1.05pt}}}
+\put(55,89){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{80pt}{1.05pt}}}
+\put(39,89){\color{ink}\circle*{4}}
+\put(55,89){\color{ink}\circle*{8}}
+\put(55,89){\color{white}\circle*{3}}
+\put(71,89){\color{ink}\circle*{4}}
+\put(87,89){\color{ink}\circle*{4}}
+\put(103,89){\color{ink}\circle*{4}}
+\put(119,89){\color{ink}\circle*{4}}
+\put(135,89){\color{ink}\circle*{4}}
+\put(17,72){\makebox(0,0){\scriptsize\color{ink}II}}
+\put(39,72){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{48pt}{1.05pt}}}
+\put(87,72){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{48pt}{1.05pt}}}
+\put(39,72){\color{ink}\circle*{4}}
+\put(55,72){\color{ink}\circle*{4}}
+\put(71,72){\color{ink}\circle*{4}}
+\put(87,72){\color{ink}\circle*{8}}
+\put(87,72){\color{white}\circle*{3}}
+\put(103,72){\color{ink}\circle*{4}}
+\put(119,72){\color{ink}\circle*{4}}
+\put(135,72){\color{ink}\circle*{4}}
+\put(103,56){\makebox(0,0){\footnotesize\color{ink}$d=2$\quad $\ell=7$}}
+\put(17,39){\makebox(0,0){\scriptsize\color{accent}I}}
+\put(39,39){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{48pt}{1.05pt}}}
+\put(87,39){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{64pt}{1.05pt}}}
+\put(39,39){\color{accent}\circle*{4}}
+\put(55,39){\color{accent}\circle*{4}}
+\put(71,39){\color{accent}\circle*{4}}
+\put(87,39){\color{accent}\circle*{8}}
+\put(87,39){\color{white}\circle*{3}}
+\put(103,39){\color{accent}\circle*{4}}
+\put(119,39){\color{accent}\circle*{4}}
+\put(135,39){\color{accent}\circle*{4}}
+\put(151,39){\color{accent}\circle*{4}}
+\put(17,22){\makebox(0,0){\scriptsize\color{accent}II}}
+\put(39,22){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{80pt}{1.05pt}}}
+\put(119,22){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{32pt}{1.05pt}}}
+\put(39,22){\color{accent}\circle*{4}}
+\put(55,22){\color{accent}\circle*{4}}
+\put(71,22){\color{accent}\circle*{4}}
+\put(87,22){\color{accent}\circle*{4}}
+\put(103,22){\color{accent}\circle*{4}}
+\put(119,22){\color{accent}\circle*{8}}
+\put(119,22){\color{white}\circle*{3}}
+\put(135,22){\color{accent}\circle*{4}}
+\put(151,22){\color{accent}\circle*{4}}
+\put(103,6){\makebox(0,0){\footnotesize\color{accent}$d=2$\quad $\ell=8$}}
+\put(338,125){\makebox(0,0){\small\color{ink}\bfseries After exchanging tails}}
+\put(268,107){\makebox(0,0){\scriptsize\color{ink}1}}
+\put(284,107){\makebox(0,0){\scriptsize\color{ink}2}}
+\put(300,107){\makebox(0,0){\scriptsize\color{ink}3}}
+\put(316,107){\makebox(0,0){\scriptsize\color{ink}4}}
+\put(332,107){\makebox(0,0){\scriptsize\color{ink}5}}
+\put(348,107){\makebox(0,0){\scriptsize\color{ink}6}}
+\put(364,107){\makebox(0,0){\scriptsize\color{ink}7}}
+\put(380,107){\makebox(0,0){\scriptsize\color{ink}8}}
+\put(396,107){\makebox(0,0){\scriptsize\color{ink}9}}
+\put(246,89){\makebox(0,0){\scriptsize\color{ink}I}}
+\put(268,89){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{16pt}{1.05pt}}}
+\put(284,89){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{64pt}{1.05pt}}}
+\put(268,89){\color{ink}\circle*{4}}
+\put(284,89){\color{ink}\circle*{8}}
+\put(284,89){\color{white}\circle*{3}}
+\put(300,89){\color{accent}\circle*{4}}
+\put(316,89){\color{accent}\circle*{4}}
+\put(332,89){\color{accent}\circle*{4}}
+\put(348,89){\color{accent}\circle*{4}}
+\put(246,72){\makebox(0,0){\scriptsize\color{ink}II}}
+\put(268,72){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{48pt}{1.05pt}}}
+\put(316,72){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{32pt}{1.05pt}}}
+\put(268,72){\color{ink}\circle*{4}}
+\put(284,72){\color{ink}\circle*{4}}
+\put(300,72){\color{ink}\circle*{4}}
+\put(316,72){\color{ink}\circle*{8}}
+\put(316,72){\color{white}\circle*{3}}
+\put(332,72){\color{accent}\circle*{4}}
+\put(348,72){\color{accent}\circle*{4}}
+\put(332,56){\makebox(0,0){\footnotesize\color{ink}$d=2$\quad $\ell=6$}}
+\put(246,39){\makebox(0,0){\scriptsize\color{accent}I}}
+\put(268,39){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{48pt}{1.05pt}}}
+\put(316,39){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{80pt}{1.05pt}}}
+\put(268,39){\color{accent}\circle*{4}}
+\put(284,39){\color{accent}\circle*{4}}
+\put(300,39){\color{accent}\circle*{4}}
+\put(316,39){\color{accent}\circle*{8}}
+\put(316,39){\color{white}\circle*{3}}
+\put(332,39){\color{ink}\circle*{4}}
+\put(348,39){\color{ink}\circle*{4}}
+\put(364,39){\color{ink}\circle*{4}}
+\put(380,39){\color{ink}\circle*{4}}
+\put(396,39){\color{ink}\circle*{4}}
+\put(246,22){\makebox(0,0){\scriptsize\color{accent}II}}
+\put(268,22){\color{accent}\rotatebox[origin=l]{0}{\rule[-0.525pt]{80pt}{1.05pt}}}
+\put(348,22){\color{ink}\rotatebox[origin=l]{0}{\rule[-0.525pt]{48pt}{1.05pt}}}
+\put(268,22){\color{accent}\circle*{4}}
+\put(284,22){\color{accent}\circle*{4}}
+\put(300,22){\color{accent}\circle*{4}}
+\put(316,22){\color{accent}\circle*{4}}
+\put(332,22){\color{accent}\circle*{4}}
+\put(348,22){\color{accent}\circle*{8}}
+\put(348,22){\color{white}\circle*{3}}
+\put(364,22){\color{ink}\circle*{4}}
+\put(380,22){\color{ink}\circle*{4}}
+\put(396,22){\color{ink}\circle*{4}}
+\put(332,6){\makebox(0,0){\footnotesize\color{accent}$d=2$\quad $\ell=9$}}
+\put(220,4){\color{ink!25}\rotatebox[origin=l]{90}{\rule[-0.25pt]{126pt}{0.5pt}}}
+\end{picture}
+\caption{A single cut on one pair of strands (I, II) in two bundles. Dots number odd
+edges. The marked positions (rings) are $(2,4)$ and $(4,6)$.
+Both offsets equal two. Exchanging tails changes the odd-edge counts from
+$7,8$ to $6,9$ while keeping the two strands in each row equally long.
+The return pair must also match its own offset.}\label{tails}
+\end{figure}
 
-For masks the marked edges of owner $w$ match its $n_w$ left
-positions perfectly to its $n_w$ right positions. Let $H_w$ be the
-zero-one matrix on its two label pools indicating membership in
-$E_w$. There are $n_w!\operatorname{per}(H_w)$ valid placements.
-Indeed one may assign the left labels arbitrarily and then choose a
-perfect matching between the two label pools. The joins then force
-all right labels. This positive count depends only on the record.
-The two owners use disjoint pools and positions, giving the asserted
-product law.
+\sub{Search history}
+After an incoming cut the next attempt starts at $b+1$, now
+$b'+1$. Every failed attempt preceding the next success used full
+windows up to the point of failure. All positions it inspected are
+in the same piece. In the successful attempt the search stops on
+the first strand as soon as it finds the first mark, then looks
+only on the second through the second mark. The same tests therefore
+succeed at the translated positions. A truncated final window causes
+no change because success is accepted immediately. Other tested
+odd edges have disjoint endpoints from the cuts and keep their colors.
+The unselected sources are unchanged, so the first $m$ successes
+remain exactly $I$.
+
+\sub{Counting}
+Following the joins recovers $\pi$, both compositions and the
+auxiliary numberings. Each occurrence is specified by its level and
+number. Reading the strands restores the labels in their original
+roles and all insertion slot colors and ranks. These operations invert
+the cutting procedure. All original samples have equal mass by the
+uniform choices of compositions, permutation, labels, numberings
+and, where applicable, colors and ranks.
+
+For a mask, the edges of owner $w$ that were cut form a perfect
+matching between $n_w$ positions on each side. Let $H_w$ be the
+zero-one matrix on the two label pools indicating membership in
+$E_w$. The number of valid placements is
+$n_w!\operatorname{per}(H_w)$. Assign left labels arbitrarily, then
+choose a perfect matching of labels between the pools. The joins
+force the right labels. This positive count is independent of the
+joins, and the two owners use disjoint pools. Finally each offset
+pair occurs equally often on both banks. The set of joins is the
+Cartesian product of all within-class choices, proving the claim.
 \end{proof}
 
-\sub{Communicating the missing labels}
-In the mask experiment let $v_w=\operatorname{per}(H_w)/n_w!$,
-the probability that independent uniform placements on the two sides
-are valid for owner $w$. We claim
+\subsection{The cost of sharing the missing labels}
+For masks set $v_w=\operatorname{per}(H_w)/n_w!$, the fraction of
+independent uniform placements of the two pools valid for $w$.
+Only $M_*=8rm$ among $4K$ odd edges are marked. We pay for describing
+a subset of this size in a probability estimate. The players never
+need to send its positions. Put
 \[
- \Pr[\text{selection succeeds and }\min_w v_w<2^{-2K}]
- \le 2^{1-K}.
+ T=\left\lceil\log\binom{4K}{M_*}\right\rceil+m
+     =O(rm\log(2W)),
 \]
-Fix $\pi$ and the lengths before exposing labels. There are at most
-$2^K$ possible subsets of marked gates. For each possible subset the
-owner of each mark is prescribed by its order in its bundle. Reveal
-the labels outside these endpoints and the four unordered pools.
-Before testing colors the remaining placements are uniform. For each
-owner the probability that $v_w<2^{-2K}$ and all its marked edges
-have its color is at most $2^{-2K}$. Requiring the selection rule
-to produce this subset can only reduce that joint probability.
-Summing over owners and subsets proves the claim.
+using $\binom ab\le(ea/b)^b$ and $K/(rm)=O(W)$. We claim
+\begin{equation}\label{placements}
+ \Pr[\text{selection succeeds and }\min_w v_w<2^{-T}]\le2^{1-m}.
+\end{equation}
+Fix $\pi$ and the lengths before exposing labels. For each candidate
+set of marks the owners are determined by the order along each
+strand. Discard impossible sets. Reveal all labels outside the marked
+endpoints and the four pools. Before the color tests all remaining
+placements are uniform. For a given owner the chance of both obtaining
+a valid placement and having $v_w<2^{-T}$ is at most $2^{-T}$.
+Requiring the search to pick precisely this set only shrinks the
+event. Sum over both owners and all subsets to obtain~\eqref{placements}
+before conditioning on selection.
 
-Except on this exceptional event, each owner tries $2^{3K}$
-independent uniform placements from a separate public random tape.
-Use the order of positions in $F$ before joining pieces, so the other
-player can recover a placement from its trial number alone. Testing a
-trial needs only the owner's own joins. The first valid trial has the
-required uniform law conditional on success, and the chance of no
-valid trial is at most $\exp(-2^K)$. The trial number or a failure
-symbol uses $3K+1$ bits.
+Each player now tries $2^{T+m}$ independent public random placements
+of its pools on the numbered positions, using separate randomness
+for the two lists. Checking validity requires only its own joins.
+Send the index of the first valid trial or a failure symbol in
+$T+m+1$ bits. Given success the placement is uniform among valid ones.
+If $v_w\ge2^{-T}$ the chance of no valid trial is at most
+$\exp(-2^m)$. Equivalently, couple to infinite lists and charge
+every truncation as a possible error.
 
-\subsection{The communication simulation}
+\subsection{Simulation and averaging}
+Fix a successful record $F$. Use its offset classes as the public
+partitions of Lemma~\ref{restricted}. Realize the joins in order by
+$A_1,\ldots,A_r,B_r^{-1},\ldots,B_1^{-1}$, interchanging domain and
+range classes for inverses. This realizes precisely the conditional
+law of Lemma~\ref{route-reconnect}. With $r$ odd, the owners of
+the input maps are exactly the owners prescribed by the search.
 
-The players generate the preliminary sample and $F$ with public coins
-independent of the communication input. They use only the record for
-the reconstruction. They now take the actual joins from the input of
-Lemma~\ref{ip}, in the displayed order of the $2r$ permutations.
-By Lemma~\ref{route-reconnect} the joins have precisely their required
-conditional law under uniform input. Alice first sends her trial number
-for masks or a dummy bit for insertions. Bob sends his trial number
-if needed and the following $2k$ controls.
+In the first two messages Alice and Bob send their placement indices
+for masks. For insertions Alice sends a dummy bit. In both cases Bob
+includes all $2k$ control bits in his message, chosen as follows.
 
 Bob puts $X,Y$ at the coordinates of $x_I,y_J$ in increasing index
 order. He fills all other coordinates with independent fair bits,
@@ -1164,114 +1569,90 @@ Consequently the selected contribution to $b$ is
 Bob removes the known contribution of all unselected sources from
 the graph answer by exclusive or.
 
-After these two messages both players know all labels and all edges
-except the other player's marked edges. For insertions these unknown
-slots belong to the other part of the order. Each player can list
-its own edges by rank, with the same list in every pass. For masks
-the unknown edges all lie in the other player's exclusive set.
-This lets each player determine both zeros and ones at every
-address it is entitled to see. The remaining $u$ messages thus
-simulate the prescribed computation, with fresh independent coins
-for that computation. On any failure use dummy messages of the
-prescribed lengths and let Bob guess.
-
-In the ideal experiment with exact conditional sampling on selection
-success, resampling the joins and missing labels preserves the full
-law on that event. Charge the entire probability of selection failure,
-the exceptional event and the two trial failures, and add $2^{-k}$
-for the change of mixture weights. This compares success probabilities
-without assuming that the graph protocol succeeds on any particular
-record. If its success on $\mathcal D_s$ is $P_{\rm graph}$, the
-resulting $r$-message protocol has success at least
-$P_{\rm graph}-\exp(-\Omega_a(m))$ and cost at most
-\[
+The players now know the labels at every local position, every
+uncut edge and their own marked edges. In a mask the only unknown
+edges lie in the other player's exclusive set. Thus each player can
+determine both zeros and ones at every address it must read. For
+insertions all slot orders and split positions are public. Each
+unknown slot belongs to the other player on every pass. Simulate the
+graph algorithm in the remaining $u$ messages. For masks use the
+fixed tape, including its transition rules. For insertions use
+independent algorithm coins. On failure use dummy messages of the prescribed lengths
+and guess. The total communication is at most
+\begin{equation}\label{simcost}
+ L_{\rm tot}\le
  \begin{cases}
  L+2k+1 & \text{for insertions},\\
- L+2k+6K+2 & \text{for masks}.
+ L+2k+2(T+m+1) & \text{for masks}.
  \end{cases}
-\]
-The schedule is fixed, Alice starts, and Bob outputs.
+\end{equation}
 
-\begin{lemma}[Two exclusive sets of addresses]\label{route-private}
-In the mask experiment, for odd $u=o(\log s)$ and some sufficiently
-small $c_\alpha>0$, every protocol as above satisfies
+\sub{Where uniform order is used}
+The conditional order given $F$ need not be uniform. The bound of
+Lemma~\ref{restricted} applies separately to each successful $F$
+with the same budget~\eqref{simcost}, even though its partitions
+depend on $F$. Average over the original records. Under ideal
+sampling, reconnection preserves the joint law on selection success.
+Adding back the failure event recovers the original shuffle experiment,
+including independence across fresh passes. Charge selection failure,
+the exceptional event~\eqref{placements} and both trial failures when
+applicable, and $2^{-k}$ for the mixture correction. Thus whenever
+\eqref{threshold} holds for $L_{\rm tot}$, success on $\mathcal D_s$
+is at most
 \[
- L\le c_\alpha\frac{s\log s}{u+2}
- \quad\Longrightarrow\quad
- P_{\rm graph}\le\tfrac12+\exp(-\Omega_\alpha(s/(u+2))).
+ \tfrac12+2^{-m/3}/2+\exp(-\Omega(m)).
 \]
-\end{lemma}
-\begin{proof}
-We have $r=u+2=o(\log s)$ and $m=\Theta_\alpha(s/r)$. It follows that
-$r=o(m/\log m)$ and $\log(m/(r\log m))=(1-o(1))\log s$.
-The extra cost $O_\alpha(rm)$ is $o(m\log s)$. Taking $c_\alpha$
-small enough puts the simulation within Lemma~\ref{ip}. Its advantage
-bound and the simulation error give the claim.
-\end{proof}
+This comparison uses no assumption about graph success at any
+individual record. For a random mask word we finally average over
+the tape fixed before the split.
+
+\subsection{Four space bounds from one simulation}
+For orientation, in the mask experiment with fixed density $\alpha$
+and $u=o(\log s)$, even a general protocol of the indicated form
+with $L\le c_\alpha s\log s/(u+2)$ has advantage at most
+$\exp(-\Omega_\alpha(s/(u+2)))$. In fact $m=\Theta_\alpha(s/r)$,
+$\lambda\sim\log s$ and the extra cost $O_\alpha(rm)$ is $o(m\log s)$,
+so~\eqref{threshold} applies for small enough $c_\alpha$.
 
 \begin{proof}[Proof of Theorem~\ref{multi}]
-\emph{(a) Replaying one shuffle.}
-Use the insertion experiment with $u=2p-1$, $L\le(2p-1)\lceil S\rceil$.
-Then $r=2p+1$ and $m=\Theta(s/p)$. For
+Use $L\le u\lceil S\rceil$. In each case below $m/\log s\to\infty$,
+as required for the conditioning in Lemma~\ref{route-selection}.
+We substitute $B=W^2$ in~\eqref{threshold}.
+
+\sub{(a) Replaying one shuffle}
+Here $r=2p+1$, $W=2$ and $m=\Theta(s/p)$. For
 $p=o(\sqrt{s/\log s})$ we have $\log m=\Theta(\log s)$ and
 \[
- \frac{m}{r\log m}=\Theta\!\left(\frac{s}{p^2\log s}\right)
- \longrightarrow\infty .
+ \lambda=\log\frac{s}{p^2\log s}+O(1)\longrightarrow\infty .
 \]
-Thus $r=o(m/\log m)$ and the logarithms of the two ratios differ by
-$O(1)$. The extra cost including rounding is $O(k+p)=O(m)$.
-For a sufficiently small absolute $c>0$, the bound
+Rounding and setup cost $O(p+k)=O(m)$. The stated limit on $S$
+therefore gives $L_{\rm tot}\le\lambda m/32$ for a small enough $c$.
+
+\sub{(b) Replaying one mask order}
+Here $r=2p+1$, $W=6$ and $m=\Theta(s/p)$. Apply the fixed-density
+calculation above with $\alpha=1/3$ and $p=o(\log s)$.
+
+\sub{(c) Fresh shuffles}
+Here $r=2q+1$, $W=2^q$ and $m=\Theta(s/(q2^q))$. The assumption
+$q^2 8^q\log s=o(s)$ implies $\log m=\Theta(\log s)$ and
 \[
- S\le c\frac{s}{p^2}\log\!\left(\frac{s}{p^2\log s}\right)
+ \lambda=\log\frac{s}{q^2 8^q\log s}+O(1)\longrightarrow\infty .
 \]
-therefore puts the total cost below the threshold of Lemma~\ref{ip}.
-The advantage is at most $\exp(-\Omega(s/p))$, including the
-simulation error.
+The extra cost including rounding is $O(k+q)=O(m)$. The space
+threshold in (c) makes $uS$ at most a sufficiently small constant
+times $\lambda m$.
 
-\smallskip\noindent
-\emph{(b) Replaying one mask order.}
-Fix the tape including the order. Give Alice the first
-$\lfloor s^2/2\rfloor$ addresses and Bob the rest. They exchange
-the state $2p-1$ times. For $p=o(\log s)$, Lemma~\ref{route-private}
-with $\alpha=1/3$ bounds the advantage by $\exp(-\Omega(s/p))$
-when $S\le c s\log s/p^2$ for sufficiently small absolute $c$.
-This holds for every tape and hence also after averaging.
+\sub{(d) Arbitrary mask words}
+Now $r=4q^2+3$, $W=2^{q+3}$ and $m=\Theta(s/(q^2 2^q))$. Under
+$q^3=o(\log s)$ we have $\lambda\sim\log s$. The extra cost is
+$O(rm\log(2W)+k)=O(q^3m)=o(m\log s)$. The simulated state costs
+at most $O(q^2(S+1))$ over all messages, giving~\eqref{threshold}
+at the space threshold in (d).
 
-\smallskip\noindent
-\emph{(c) Bounded numbers of reads.}
-Fix the tape and let $q\ge1$ be the fixed maximum multiplicity.
-Append one ignored read of each omitted address. The word now has
-length at most $qs^2$. Divide it into
-$D=\lceil32q^2 4^q\rceil$ consecutive parts of size at most
-$\lceil qs^2/D\rceil$ and independently color each part by a fair
-coin. Put an address in $E_A$ or $E_B$ if all its reads lie in
-parts of that color. The sets are disjoint and each expected size
-is at least $2^{-q}s^2$.
-
-For either color the membership indicators of two addresses are
-independent if they touch disjoint sets of parts. Each address shares
-a part with at most $q\lceil qs^2/D\rceil$ addresses, counting itself.
-The variance of either size is therefore at most
-$s^2q\lceil qs^2/D\rceil$. By Chebyshev's inequality the probability
-of falling below $2^{-q-1}s^2$ is at most $8q^2 4^q/D\le1/4$ for
-large $s$. Fix a coloring giving both densities at least
-$\alpha=2^{-q-1}$.
-
-Merge consecutive parts of the same color and name the starting
-player Alice. Each player knows all the bits needed in its own parts.
-Transmit the state at each change of player and, if Alice ends,
-send her answer to Bob. The message count is odd and at most $D+1$,
-and the cost is $O_q(S+1)$. Lemma~\ref{route-private} gives advantage
-at most $\exp(-\Omega_q(s))$ for $S\le c_qs\log s$ with $c_q$
-sufficiently small. The bound is uniform in the fixed tape.
-
-Finally, for a fixed number of fresh independent insertion shuffles,
-take independent uniform permutations of the full mask and run the
-insertion algorithm on their ones. Conditional on each graph the
-resulting orders are independent uniform edge orders. A counter of
-$O(\log s)$ bits supplies the insertion position within a pass.
-Reducing $c_q$ if necessary absorbs this cost.
+Take the smallest of the four sufficient absolute constants. In
+each case the exponent in the error term is of order $m$, as claimed.
 \end{proof}
+
 
 \section{One pass with quantum memory}\label{quantum}
 
@@ -1500,12 +1881,16 @@ $k\ge1600\log n$.
 The one-pass estimates are tight in order of growth for classical and
 quantum memory. For classical algorithms the same is true of any fixed
 number of passes over complete orders. We do not determine the optimal
-tradeoff for a growing number of passes. In Section~\ref{routing},
-communicating the missing labels costs $O(K)$ bits for arbitrary
-mask cuts, whereas insertion slots carry their ranks without this
-expense. This explains the difference between our sufficient ranges.
-Adaptive mask addresses, quantum access in superposition and quantum
-protocols with multiple rounds are outside these results.
+tradeoff for a growing number of passes. The $2^q$ loss in
+Section~\ref{routing} comes from requiring a private slot to keep
+the same owner in every shuffle, or from locating exclusive mask
+addresses. Its necessity is open. The mask simulation also pays
+$O(rm\log(2W))$ bits for placements. The classical multipass proof
+conditions on a transcript that leaves a product of the two players'
+input sets. A quantum message need not supply such a classical
+transcript, so the proof gives no multipass quantum bound. Adaptive
+mask addresses and quantum access in superposition are outside the
+models considered here.
 
 The graph question grew out of a combined manuscript on tensor
 products. The present proofs are self-contained. Finite checks
@@ -1528,7 +1913,7 @@ peer review is claimed.
 S. Assadi, G. Kol, R. R. Saxena and H. Yu.
 Multi-pass graph streaming lower bounds for cycle counting, MAX-CUT, matching size, and other problems.
 \emph{FOCS} (2020). \doi{10.1109/FOCS46700.2020.00041}.
-We use the corrected statement in \ax{2009.03038v2}.
+Theorem numbering and hypotheses follow \ax{2009.03038v2}.
 
 \bibitem{ngc}
 S. Assadi and J. Sundaresan.
@@ -1582,7 +1967,7 @@ Z. Zhang. Settling nondeterministic communication complexity of graph connectivi
 \bibitem{bjl}
 N. G. Boddu, R. Jain and H.-H. Lin.
 On relating one-way classical and quantum communication complexities.
-\ax{2107.11623v5}, 2023.
+\emph{Quantum} 7 (2023), 1010. \doi{10.22331/q-2023-05-22-1010}.
 
 \bibitem{linwolf}
 H.-H. Lin and R. de Wolf.

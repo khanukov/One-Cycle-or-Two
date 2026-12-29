@@ -1,5 +1,13 @@
 # What changed on 29 December 2026
 
+## Connectivity and growing numbers of fresh shuffles
+
+The [earlier multipass draft](https://github.com/khanukov/One-Cycle-or-Two/tree/61ffa85b24a8062dcdeac55c06cc0502261d8144) already gave the fixed-pass result on the graph promises. The new title and corollary make explicit its consequence for connectivity at every vertex count. The corollary uses at most three extra leaf edges. It is a consequence of the promised lower bound.
+
+Theorem 3(c,d) now quantifies the dependence on a growing number of fresh shuffles and on the maximum multiplicity of a mask address. Instead of synchronizing all four strands, the proof searches two pairs in windows and matches their offsets. Lemma 13 handles the resulting public classes of bijections. Section 8 counts valid completions, bounds the cost of assigning labels and treats the four regimes separately. The added figures illustrate an index and a single exchange of tails. The previous one-pass rates are unchanged.
+
+## Earlier one-pass change
+
 The [previous stand-alone draft](https://github.com/khanukov/One-Cycle-or-Two/tree/0d7df55a33ec4e592ce3ddf1a03dfa5bf237e28a) proved the fixed-error space bound by breaking four routes at different depths and predicting one queried permutation image. The current proof encodes a permuted inner product, controls the full conditional distribution of a hidden bijection and treats uniformly shuffled insertions directly.
 
 ## Repeated reads and quantum memory

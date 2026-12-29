@@ -1,6 +1,6 @@
 {
   "title": "One Cycle or Two — Reproducibility Materials",
-  "description": "Software, LaTeX source and reference outputs accompanying Dmitry Khanukov's One Cycle or Two in a Random-Order Edge Stream. The finite checks cover parity switches, conditional predictions, cut probabilities, insertion slots, numerical bounds cographic ranks, likelihood products, reconnections, cycle lengths and quantum measurements. Historical tests are reported separately.",
+  "description": "Software, LaTeX source and reference outputs accompanying Dmitry Khanukov's Tight Space Bounds for Graph Connectivity in Random-Order Streams. The finite checks cover parity switches, conditional predictions, cut probabilities, insertion slots, numerical bounds, cographic ranks, likelihood products, window searches, reconnections, cycle lengths and quantum measurements. Historical tests are reported separately.",
   "creators": [
     {
       "name": "Khanukov, Dmitry",

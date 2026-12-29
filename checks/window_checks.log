@@ -1,0 +1,8 @@
+m=3: ordered pairs with unequal kernel parity counts 0/36
+m=4: ordered pairs with unequal kernel parity counts 216/576
+m=5: ordered pairs with unequal kernel parity counts 0/14400
+Weighted block-coloring moments: 18 padded words, all colorings per word
+Restricted cycle moments checked: 3024
+Greedy comparisons: 398574
+Compatible six-cut reconstructions: 8192
+Mismatched-offset negative controls: 4

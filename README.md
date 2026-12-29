@@ -1,12 +1,14 @@
-# One Cycle or Two in a Random-Order Edge Stream
+# Tight Space Bounds for Graph Connectivity in Random-Order Streams
 
 **Dmitry Khanukov** · Manuscript of 29 December 2026
 
 [Paper](paper/One-Cycle-or-Two.pdf) · [LaTeX](paper/main.tex) · [Source ZIP](paper/One-Cycle-or-Two-arXiv.zip) · [BibTeX](paper/cite-this-work.bib) · [Test coverage](checks/COVERAGE.md)
 
+**Deciding connectivity on $N$ vertices requires $\Theta_{p,\varepsilon}(N\log N)$ bits** in a uniformly shuffled edge insertion stream for every fixed positive number $p$ of passes and fixed worst-case error $\varepsilon<1/2$. The result covers replay and independent reshuffling. The upper bound keeps component labels. The hard inputs can already have maximum degree two on a known bipartition for $N$ divisible by four.
+
 A bipartite graph has $s$ vertices on each side. Every vertex has degree two. For even $s$, how much memory does it take to distinguish one cycle of length $2s$ from two disjoint cycles of length $s$?
 
-**Every fixed positive number of passes requires $\Theta_{p,\varepsilon}(s\log s)$ bits** for any fixed worst-case error $\varepsilon<1/2$, even when every present edge arrives once per pass in uniformly random order. The same bound holds for a Hamilton path versus a path and a disjoint cycle. The order can be replayed or independently reshuffled on each pass.
+The answer is $\Theta_{p,\varepsilon}(s\log s)$ bits in the same model. The same bound holds for a Hamilton path versus a path and a disjoint cycle.
 
 ## What changes with more passes?
 
@@ -16,7 +18,10 @@ Choose the shape by a fair coin and label the two sides uniformly. Theorem 3 giv
 |---|---|---|---|
 | Replay a single uniform shuffle of present edges | $p=o(\sqrt{s/\log s})$ | $c(s/p^2)\log(s/(p^2\log s))$ | $\exp(-\Omega(s/p))$ |
 | Replay one input-independent mask permutation | $p=o(\log s)$ | $cs\log s/p^2$ | $\exp(-\Omega(s/p))$ |
-| Input-independent mask word with at most $q$ reads per address, or $q$ fresh uniform edge shuffles | fixed $q$ | $c_qs\log s$ | $\exp(-\Omega_q(s))$ |
+| Fresh independent uniform edge shuffles | $q^2 8^q\log s=o(s)$ | $c(s/(q^2 2^q))\log(s/(q^2 8^q\log s))$ | $\exp(-\Omega(s/(q2^q)))$ |
+| Input-independent mask word with at most $q$ reads per address | $q^3=o(\log s)$ | $cs\log s/(q^4 2^q)$ | $\exp(-\Omega(s/(q^2 2^q)))$ |
+
+The last two bounds remain superlinear for $q=\lfloor c_0\log\log s\rfloor$ with any fixed $0<c_0<1$. The proof pays for exclusive ownership of an edge through all reads. Whether the exponential dependence on $q$ is necessary is open.
 
 For $p\le s^{1/2-\delta}$ with fixed $0<\delta<1/2$, the first row gives $\Omega_\delta(s\log s/p^2)$ at constant error. The optimal dependence on growing $p$ is open here. The longer range in the first row uses replay of the same order and does not apply to fresh shuffles.
 
@@ -38,8 +43,8 @@ Choose the graph shape by a fair coin and label its sides uniformly. The same di
 | 4 | Random labelling works for every fixed mask cut. A separate variance estimate gives a finite bound. |
 | 5 | Directly shuffling arrival slots improves the insertion bound. |
 | 6 | The cographic interpretation gives optimal one-pass space for the tensor product of two circuits. |
-| 7 | A weighted likelihood argument gives an explicit correlation bound for iterated permutations (Lemma 12). |
-| 8 | Cutting and reconnecting paths preserves the required law of the graph and insertion ranks. A separate sampling argument handles fixed mask cuts. |
+| 7 | Lemma 12 bounds unconditional correlation by weighting transcript likelihoods. Lemma 13 extends the argument to public classes of bijections. |
+| 8 | Window searches find cuts on two pairs of strands. Matching offsets preserve the conditional law of reconnections. A separate count pays for assigning mask labels. |
 | 9 | A quantum measurement recovers the one-pass count. Merging pairs of cycles gives the profile extension and the long-cycle case of Noisy Gap Cycle. |
 
 The first numeric column gives a sufficient asymptotic rate. For **each fixed** $c$ below it and $S\le c\,s\log_2 s$, the advantage on the fair mixture is exponentially small for sufficiently large $s$. The last two columns use worst-case error $1/3$ and equation (2), rounded up to integer bits.
@@ -53,7 +58,7 @@ These small finite bounds illustrate the losses in the proof. Neither the coeffi
 
 ## Reproduction and status
 
-Run **make verify** with the dependencies in [BUILD.md](BUILD.md). It checks [file hashes](SHA256SUMS), runs eleven current standard-library suites and five historical suites against their logs, and builds named and anonymous PDFs from the submission archive. Run **make quantum** with NumPy for a separate numerical suite. The [coverage notes](checks/COVERAGE.md) describe the examples and negative controls. The paper discloses AI assistance. There is no proof-assistant verification or external peer review.
+Run **make verify** with the dependencies in [BUILD.md](BUILD.md). It checks [file hashes](SHA256SUMS), runs twelve current, one auxiliary and five historical standard-library suites against their logs, and builds named and anonymous PDFs from the submission archive. Run **make quantum** with NumPy for a separate numerical suite. The [coverage notes](checks/COVERAGE.md) describe the examples and negative controls. The paper discloses AI assistance. There is no proof-assistant verification or external peer review.
 
 ## Citation and history
 

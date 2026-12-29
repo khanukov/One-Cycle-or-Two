@@ -10,8 +10,8 @@ repository-code: "https://github.com/khanukov/One-Cycle-or-Two"
 license: MIT
 abstract: >-
   Python checks and reference outputs for parity switches, posterior counts, slot orders, cut estimates, finite bounds, cographic ranks,
-  iterated permutations, reconnections, cycle lengths and quantum measurements
-  in One Cycle or Two in a Random-Order Edge Stream.
+  iterated permutations, window searches, reconnections, cycle lengths and quantum measurements
+  in Tight Space Bounds for Graph Connectivity in Random-Order Streams.
 keywords:
   - graph streaming
   - random order
@@ -23,11 +23,11 @@ keywords:
   - quantum streaming
 preferred-citation:
   type: unpublished
-  title: "One Cycle or Two in a Random-Order Edge Stream"
+  title: "Tight Space Bounds for Graph Connectivity in Random-Order Streams"
   authors:
     - family-names: Khanukov
       given-names: Dmitry
       orcid: "https://orcid.org/0000-0002-2693-4835"
   year: 2026
   url: "https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/One-Cycle-or-Two.pdf"
-  notes: "Extended manuscript of 29 December 2026."
+  notes: "Manuscript of 29 December 2026."
