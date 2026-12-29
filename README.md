@@ -58,7 +58,7 @@ These small finite bounds illustrate the losses in the proof. Neither the coeffi
 
 ## Reproduction and status
 
-Run **make verify** with the dependencies in [BUILD.md](BUILD.md). It checks [file hashes](SHA256SUMS), runs twelve current, one auxiliary and five historical standard-library suites against their logs, and builds named and anonymous PDFs from the submission archive. Run **make quantum** with NumPy for a separate numerical suite. The [coverage notes](checks/COVERAGE.md) describe the examples and negative controls. The paper discloses AI assistance. There is no proof-assistant verification or external peer review.
+Run **make verify** with the dependencies in [BUILD.md](BUILD.md). It checks [file hashes](SHA256SUMS), runs twelve current, one auxiliary and five historical standard-library suites against their logs, and builds named and anonymous PDFs from the submission archive. Run **make quantum** with NumPy for a separate numerical suite. The [coverage notes](checks/COVERAGE.md) describe the examples and negative controls. The paper discloses AI assistance. [Lean checks](lean/GraphCore.lean) address local identities only. No full formalization or external peer review is claimed.
 
 ## Citation and history
 

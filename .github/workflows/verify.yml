@@ -31,7 +31,13 @@ jobs:
       - name: Install TeX and PDF tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern poppler-utils
+          sudo apt-get install -y --no-install-recommends texlive-latex-base texlive-latex-recommended texlive-fonts-recommended lmodern poppler-utils elan
+      - name: Check local Lean identities and axiom reports
+        run: |
+          set -o pipefail
+          elan toolchain install "$(cat lean/lean-toolchain)"
+          make lean | tee "$RUNNER_TEMP/graph-axioms.log"
+          if grep -Eq 'sorryAx|declaration uses .sorry.' "$RUNNER_TEMP/graph-axioms.log"; then exit 1; fi
       - name: Rebuild named and anonymous copies
         run: make paper
 

@@ -38,4 +38,14 @@ The runner separately reports the following five suites in the legacy directory.
 
 ## Limits
 
-The tests cover particular finite instances. They do not quantify over all algorithms or partitions, establish asymptotic rates, or certify the proofs. The paper gives the conditioning, concentration and counting arguments. No proof assistant is used.
+The tests cover particular finite instances. They do not quantify over all algorithms or partitions, establish asymptotic rates, or certify the proofs. The paper gives the conditioning, concentration and counting arguments. The optional Lean file below covers only local identities.
+
+## Local Lean checks
+
+[GraphCore.lean](../lean/GraphCore.lean) uses only Lean 4 and its standard library. Run **make lean** with the [pinned version](../lean/lean-toolchain). The file reports the axioms used by eight declarations.
+
+- Lemma 4. The action of a list of stages on lane numbers reduces to two parity sums. With even total control parity the two swaps agree.
+- Lemma 6. Complementing the bits preserves the kernel predicate and flips parity on an odd list.
+- Lemma 15. Equal incoming offsets preserve the outgoing offset, terminal equality and membership in translated search windows.
+
+These identities leave the graph decomposition, probability laws, reconnection count and communication arguments to the paper.
