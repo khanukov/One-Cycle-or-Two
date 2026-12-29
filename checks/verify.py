@@ -4,7 +4,8 @@ import subprocess
 import sys
 
 BASE = Path(__file__).resolve().parent
-CURRENT = ("switch", "decoder", "replica", "variance", "slots", "bounds", "cographic")
+CURRENT = ("switch", "decoder", "replica", "variance", "slots", "bounds", "cographic",
+           "gate", "profile", "weighted", "likelihood")
 HISTORICAL = ("graph", "route", "construction", "suffix", "posterior")
 
 
@@ -23,6 +24,11 @@ def check(name):
 if __name__ == "__main__":
     if not __debug__ or sys.version_info < (3, 10):
         raise SystemExit("Use Python 3.10+ with assertions")
+    if sys.argv[1:] == ["--quantum"]:
+        check("quantum")
+        raise SystemExit(0)
+    if sys.argv[1:]:
+        raise SystemExit("Optional argument: --quantum")
     for name in CURRENT:
         check(name)
     for name in HISTORICAL:

@@ -5,14 +5,14 @@ Authors
 Dmitry Khanukov
 
 Abstract
-A simple bipartite graph has $s$ vertices on each side. For even $s$, distinguishing one cycle of length $2s$ from two cycles of length $s$ each requires $\Theta(s\log s)$ bits in one pass over uniformly shuffled edges at any fixed error below $1/2$. The same bound holds for a Hamilton path versus a path and a disjoint cycle.
+In a bipartite graph with $s$ vertices on each side and $s$ even, the input is either one cycle of length $2s$ or two cycles of length $s$. Distinguishing these graphs with fixed error below $1/2$ requires $\Theta(s\log s)$ bits for any fixed positive number of passes over uniformly shuffled edge insertions. The same holds for a Hamilton path versus a path and a disjoint cycle.
 
-We prove a stronger statement for membership masks. Across every fixed partition of the potential edges into two parts of constant positive density, a one-way protocol with sufficiently small constant times $s\log s$ bits has exponentially small advantage over guessing. The input is a fair choice of the two shapes followed by uniform bipartite labelling. This covers any input-independent distribution of inspection orders, including inspections of absent edges.
+For $p=o(\sqrt{s/\log s})$ passes over the same shuffle we prove a lower bound of order $(s/p^2)\log(s/(p^2\log s))$. Below a sufficiently small constant times this bound, success on a fair mixture of uniformly labelled graphs is at most $1/2+\exp(-\Omega(s/p))$. For membership masks we obtain $\Omega(s\log s/p^2)$ for $p=o(\log s)$ repetitions of any input-independent order. A fixed bound on the total reads of each address suffices for $\Omega(s\log s)$ space, even with different orders.
 
-Four paths compute a permuted inner product. Chains of switches hide the input bits on one side of the cut while the other side sees the corresponding permutation edges. A count of nearby permutations bounds the information carried across the cut. We also give explicit finite bounds and an application to the tensor product of two circuits.
+Four paths encode a permuted inner product. Cutting them at selected edges and rejoining the pieces preserves the conditional distribution needed to embed many rounds of communication. A separate one-pass proof gives explicit rates, also for quantum memory, and extends to distinguishing prescribed lists of cycle lengths.
 
 Suggested primary category
 cs.DS
 
 Optional cross-list
-cs.CC
+cs.CC, quant-ph

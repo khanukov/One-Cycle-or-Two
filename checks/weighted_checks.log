@@ -1,0 +1,3 @@
+lambda=2: 17472 inputs, r=1,3,5. Weighted moments, tails and Holder passed.
+lambda=3: 17472 inputs, r=1,3,5. Weighted moments, tails and Holder passed.
+Bob's enlarged view, negative controls, m=32 and four parameter bounds passed.

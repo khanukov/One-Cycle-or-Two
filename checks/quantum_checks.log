@@ -1,0 +1,2 @@
+PGM: 60 ensembles, both parity slices, 1920 signed tests, tolerance 1e-8
+Dimension and support checks passed, including 9 bipartite states and a negative control.

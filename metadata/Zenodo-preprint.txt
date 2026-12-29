@@ -16,8 +16,10 @@ In a simple bipartite graph with s vertices per side and even s, distinguishing 
 
 For a fair choice of the two graph shapes and uniform bipartite labelling, success is at most one half plus an exponentially small term below explicit space rates. A one-way bound holds for every fixed split of potential edges into parts of constant positive density. This also covers any input-independent distribution of mask orders. The proof encodes a permuted inner product using four paths and parity switches. Separate arguments give finite bounds for shuffled insertions and masks. An application determines the one-pass space for the tensor product of two circuits.
 
+For p passes replaying one uniform shuffle, the lower bound is Ω((s/p²) log(s/(p² log s))) when p = o(√(s/log s)). A separate argument gives Ω(s log s/p²) for p = o(log s) repetitions of any input-independent mask permutation. Every fixed positive number of passes over fresh independent shuffles costs Θ(s log s) bits. The one-pass bound also holds for quantum memory with classical stream access. We extend the argument to distinguishing lists of cycle lengths.
+
 Keywords
-graph streaming, random order, space complexity, connectivity, cycle detection, communication complexity
+graph streaming, random order, space complexity, connectivity, cycle detection, communication complexity, multipass streaming, quantum streaming
 
 Supplementary materials
 https://github.com/khanukov/One-Cycle-or-Two

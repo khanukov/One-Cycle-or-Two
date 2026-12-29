@@ -1,18 +1,26 @@
 # Coverage of the finite checks
 
-Run **make test** at the repository root with Python 3.10+ and assertions enabled. Each program checks its own invariants before the runner compares its output with the tracked log. Everything uses the standard library.
+Run **make test** at the repository root with Python 3.10+ and assertions enabled. Each program checks its own invariants before the runner compares its output with the tracked log. The default runner uses the standard library. The separate numerical suite below uses NumPy.
 
 ## Current proof
 
 | Suite | Paper | Inputs and assertions |
 |---|---|---|
 | [switch](switch_checks.py) · [log](switch_checks.log) | §2 | 1,608 graphs. Exhaustive permutations and legal bit vectors at $(t,k)=(1,2),(2,3)$ with seeded shares, plus seeded examples including $t=15,128$. Checks both promises, the four open paths, end permutations, switch alternatives, degrees, padding and lengths. |
-| [decoder](decoder_checks.py) · [log](decoder_checks.log) | §3, Lemma 4 | 1,152 reconstructions over three designed cuts, both residual parities and all six hidden bijections. Flipping a hidden bit with a deliberately wrong omission leaks one early address. |
-| [replica](replica_checks.py) · [log](replica_checks.log) | §3, Lemma 5 | Checks kernel counts in both parity slices for every relative permutation at odd sizes up to 7, biased posterior second moments, and an even-size counterexample to the parity identity. A separate toy selection rule depends on the images of 40,320 permutations and exercises the volume count with failures. |
+| [decoder](decoder_checks.py) · [log](decoder_checks.log) | §3, Lemma 5 | 1,152 reconstructions over three designed cuts, both residual parities and all six hidden bijections. Flipping a hidden bit with a deliberately wrong omission leaks one early address. |
+| [replica](replica_checks.py) · [log](replica_checks.log) | §3, Lemma 6 | Checks kernel counts in both parity slices for every relative permutation at odd sizes up to 7, biased posterior second moments, and an even-size counterexample to the parity identity. A separate toy selection rule depends on the images of 40,320 permutations and exercises the volume count with failures. |
 | [variance](variance_checks.py) · [log](variance_checks.log) | §4 | Exact traces for disjoint-set operators, covariance for ordered blocks, 66,064 small masks for the rectangle estimate, and sequential tests on six families of balanced cuts. |
 | [slots](slots_checks.py) · [log](slots_checks.log) | §5 | All 720 orders of six slots, plus 384 ordered reconstructions at $t=3,15$. Keying reverse arrivals by the image instead of the original index spoils the candidate list and suffix in the negative control. |
 | [bounds](bounds_checks.py) · [log](bounds_checks.log) | §§3–5 | Exact rational comparisons for the tail bounds, density, variance and equation (2). Checks rounding, the first 100 insertion block counts, and the two displayed starting examples. |
 | [cographic](cographic_checks.py) · [log](cographic_checks.log) | §6 | All 74,240 masks on the four complete bipartite graphs with side sizes 3 and 4. Compares modular column rank over each of three prime fields with components, the star scan and the spanning-tree count. |
+| [weighted](weighted_checks.py) · [log](weighted_checks.log) | §7 | 17,472 inputs across three protocols for each of two exponents. Checks conditional laws, both products, the transcript budget and interpolation with rational bounds. Overconditioning and adjacent-factor measurability have negative controls. Also tests a 32-position case and four finite parameter sets. |
+| [likelihood](likelihood_checks.py) · [log](likelihood_checks.log) | §§7–8 | Auxiliary protocols with extra probability bins on 2,048 inputs. Checks conditional independence, collisions and the final sign. Enumerates six-slot orders for two reconnections. The proof itself requires no bins. |
+| [gate](gate_checks.py) · [log](gate_checks.log) | §8 | Enumerates 4, 16 and 64 reconnections of two selected bundles in three configurations, counting valid label assignments and traversing the graph. The two-round case tests geometry only. Freezing labels or original lengths excludes valid choices. |
+| [profile](profile_checks.py) · [log](profile_checks.log) | §§8–9 | Unequal lengths, subdivisions, odd increments, common components and path tails in 3,744 graphs. Also 7,365 padded mask words and every three-index, three-round permutation sequence, with negative controls for incorrect inverses and order. |
+
+## Optional numerical checks
+
+Run **make quantum** with NumPy installed. The [quantum suite](quantum_checks.py) and [log](quantum_checks.log) cover 60 ensembles for Section 9, both parity slices, 1,920 signed tests, support restriction and nine bipartite states. A Bell state rules out dropping the dimension factor in the majorant. These are floating-point tests with tolerances, separate from the standard-library CI run.
 
 ## Historical experiments
 

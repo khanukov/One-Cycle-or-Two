@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: verify check paper test
+.PHONY: verify check paper test quantum
 
 verify: check test paper
 
@@ -11,3 +11,6 @@ test:
 
 paper:
 	$(PYTHON) -B scripts/build_paper.py
+
+quantum:
+	$(PYTHON) -B checks/verify.py --quantum

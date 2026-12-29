@@ -50,11 +50,11 @@
   \setlength{\parsep}{6pt}\setlength{\itemindent}{0pt}}
 \item[] {\sffamily\bfseries\large\color{accent}Abstract}\par
 % BEGIN ABSTRACT
-A simple bipartite graph has $s$ vertices on each side. For even $s$, distinguishing one cycle of length $2s$ from two cycles of length $s$ each requires $\Theta(s\log s)$ bits in one pass over uniformly shuffled edges at any fixed error below $1/2$. The same bound holds for a Hamilton path versus a path and a disjoint cycle.
+In a bipartite graph with $s$ vertices on each side and $s$ even, the input is either one cycle of length $2s$ or two cycles of length $s$. Distinguishing these graphs with fixed error below $1/2$ requires $\Theta(s\log s)$ bits for any fixed positive number of passes over uniformly shuffled edge insertions. The same holds for a Hamilton path versus a path and a disjoint cycle.
 
-We prove a stronger statement for membership masks. Across every fixed partition of the potential edges into two parts of constant positive density, a one-way protocol with sufficiently small constant times $s\log s$ bits has exponentially small advantage over guessing. The input is a fair choice of the two shapes followed by uniform bipartite labelling. This covers any input-independent distribution of inspection orders, including inspections of absent edges.
+For $p=o(\sqrt{s/\log s})$ passes over the same shuffle we prove a lower bound of order $(s/p^2)\log(s/(p^2\log s))$. Below a sufficiently small constant times this bound, success on a fair mixture of uniformly labelled graphs is at most $1/2+\exp(-\Omega(s/p))$. For membership masks we obtain $\Omega(s\log s/p^2)$ for $p=o(\log s)$ repetitions of any input-independent order. A fixed bound on the total reads of each address suffices for $\Omega(s\log s)$ space, even with different orders.
 
-Four paths compute a permuted inner product. Chains of switches hide the input bits on one side of the cut while the other side sees the corresponding permutation edges. A count of nearby permutations bounds the information carried across the cut. We also give explicit finite bounds and an application to the tensor product of two circuits.
+Four paths encode a permuted inner product. Cutting them at selected edges and rejoining the pieces preserves the conditional distribution needed to embed many rounds of communication. A separate one-pass proof gives explicit rates, also for quantum memory, and extends to distinguishing prescribed lists of cycle lengths.
 % END ABSTRACT
 \end{list}
 \clearpage
@@ -131,7 +131,7 @@ For the upper bound keep one component name per vertex and merge
 classes at each edge. The path lower bound also applies when the
 two disconnected component sizes are left unspecified.
 
-\sub{How the proof works}
+\sub{How the one-pass proof works}
 A permutation connects two bit vectors. Their permuted inner product
 determines the entire graph shape. We split each bit into a parity
 of many switches. A chain needs only one switch wholly in the late
@@ -142,6 +142,59 @@ unknown permutation. The key issue is that selecting these indices
 can itself reveal information about the permutation. Section~\ref{post}
 counts the possible selections and handles arbitrary conditional laws.
 Section~\ref{mask} proves the cut estimates.
+
+\sub{Repeated access}
+A replay keeps the state between passes and gives the algorithm the
+pass number. A fresh shuffle redraws the order independently on each
+pass. For masks we also allow an arbitrary word of addresses chosen
+independently of the graph. Its multiplicity is the largest number of
+occurrences of any one address. All the bounds below concern the same
+two rows of the table and the same distributions $\mathcal D_s$.
+
+\begin{theorem}[Repeated reads]\label{multi}
+For classical algorithms there is an absolute $c>0$ such that the
+following bounds hold for either promise.
+\begin{enumerate}
+\renewcommand{\labelenumi}{\textup{(\alph{enumi})}}
+\item For $p=o(\sqrt{s/\log s})$ passes replaying one uniform order
+of the present edges,
+\[
+ S\le c\frac{s}{p^2}\log\!\left(\frac{s}{p^2\log s}\right)
+ \quad\Longrightarrow\quad
+ \Pr_{\mathcal D_s}[\text{correct}]\le\tfrac12+\exp(-\Omega(s/p)).
+\]
+\item For $p=o(\log s)$ passes replaying one input-independent
+permutation of the mask,
+\[
+ S\le c\frac{s\log s}{p^2}
+ \quad\Longrightarrow\quad
+ \Pr_{\mathcal D_s}[\text{correct}]\le\tfrac12+\exp(-\Omega(s/p)).
+\]
+\item For each fixed integer $q\ge1$, on any input-independent
+mask word of multiplicity at most $q$, or on $q$ fresh independent
+shuffles of the present edges, success is at most
+$1/2+\exp(-\Omega_q(s))$ if $S\le c_qs\log s$ for some $c_q>0$.
+\end{enumerate}
+Probabilities include the order randomness and all algorithm coins.
+\end{theorem}
+
+For example, (a) gives $\Omega_\delta(s\log s/p^2)$ for
+$p\le s^{1/2-\delta}$ with fixed $0<\delta<1/2$. Every fixed
+positive number of passes costs $\Theta_{p,\eps}(s\log s)$
+at fixed worst-case error below one half, for either replay or
+fresh shuffles. One pass already suffices for the upper bound.
+A mask word omitting addresses need not permit any correct algorithm.
+
+\sub{Guide to the proofs}
+Sections~\ref{graph}--\ref{insert} prove the one-pass bounds with
+explicit constants. Section~\ref{circuitssec} applies them to two
+circuits. For repeated reads, Section~\ref{secip} gives a correlation
+bound for iterated permutations. Section~\ref{routing} uses it with
+a longer version of the four paths. The main issue there is to
+change the permutation edges while preserving the stream law.
+Section~\ref{quantum} returns to the one-pass count and proves the
+quantum and cycle-length extensions independently of the multipass
+argument.
 
 \subsection{Relation to earlier bounds}
 \sub{Connectivity and stream order}
@@ -154,8 +207,10 @@ of maximum degree two in the adjacency-list model. Their reduction
 orders whole vertex lists, exposing each edge at both endpoints.
 Chakrabarti, Cormode and McGregor~\cite[Theorem~6.4]{ccm} proved
 $\Omega(N/r)$ for connectivity in $r$ passes over uniformly random
-edge insertions. Here each present edge occurs once. We obtain the
-additional logarithm for one pass under a two-case promise.
+edge insertions. At fixed pass count we gain a logarithm even on the two promises
+above. For growing $p$ our bound has a different dependence on $p$.
+In particular we claim no improvement over the general connectivity
+bound throughout that range.
 
 \sub{Cycle promises}
 Gap cycle counting goes back to Verbin and Yu~\cite{vy}.
@@ -184,8 +239,11 @@ communication bound for connectivity via pointer chasing.
 Zhang~\cite[Corollary~6.3]{zhang} obtains
 $\Omega((N/p^2)\log N)$ for $p=o(\log N)$ passes in the usual
 arbitrary-order setting. His Lemma~6.5 uses one cycle versus three
-of lengths $N/2,N/4,N/4$. The simulation by consecutive player
-blocks leaves the uniformly shuffled case open.
+of lengths $N/2,N/4,N/4$. His consecutive player
+blocks give no guarantee for a uniformly shuffled stream. Our
+Theorem~\ref{multi}(a) transfers the order of the space bound to one
+replayed shuffle and gives a distributional estimate over a wider
+range of passes.
 
 Our routing adapts the four-track inner-product construction
 of Zhang~\cite[Section~6.1, equations (10)--(11)]{zhang}.
@@ -197,7 +255,18 @@ composed with pointer chasing. Here the partition is imposed on
 individual addresses. We need a bit that survives every such partition
 of constant densities and gives exactly the two promised shapes.
 We use separate parity shares, an even-parity constraint and a choice
-of end connections. The posterior estimate below is proved directly.
+of end connections. Lemma~\ref{count}
+uses a two-copy calculation related to Zhang's Lemmas~7.3 and~7.7.
+Section~\ref{secip} explains the relation to his multipass analysis.
+
+\sub{Quantum streams}
+Voronova~\cite[Theorems~7.2 and~7.3]{voronova} proves linear
+quantum lower bounds for noisy gap cycle counting over a range
+of lengths starting at $1600\log N$. We obtain a logarithmic gain
+for lengths proportional to $N$ as a consequence of a one-pass
+bound for cycle lengths. The measurement in Section~\ref{quantum}
+follows earlier work on quantum one-way communication and random
+access codes~\cite{bjl,linwolf}.
 
 \section{Encoding the bit by four paths}\label{graph}
 Choose integers $t\ge1$ and $k\ge2$ with $4dk+2\le s$, where $d=3t+2$.
@@ -450,7 +519,7 @@ $(1-\theta-2a/s)_+$. In any bipartite mask of late density $q$, two
 independent left and two independent right samples with replacement
 form a wholly late rectangle with probability at least $q^4$.
 Indeed, for right samples $v,v'$ let $g(v,v')$ be the fraction of
-common late neighbours. The probability is $\E g^2\ge(\E g)^2$,
+common late neighbors. The probability is $\E g^2\ge(\E g)^2$,
 and $\E g$ is the mean squared late degree fraction on the left,
 at least $q^2$. Excluding the two possible within-side collisions
 costs at most $2/(s-a)$. Thus every next switch succeeds with
@@ -627,7 +696,7 @@ decision problem. To give their scale, the unrounded right side of
 ($r=1943,m=161$). These values follow by comparing
 $m!/(256\binom rm m^8)$ with the adjacent powers of two.
 
-\section{Two circuits of growing ranks}
+\section{Two circuits of growing ranks}\label{circuitssec}
 Write $C_m$ for a circuit of size $m$. A representation of it is unique
 up to scaling the vectors and changing basis. Over any field the vector
 configuration $C_m\otimes C_n$ represents the dual of the graphic matroid
@@ -669,18 +738,781 @@ no star was empty and one class remains. Storing a name in $[s]$ per
 vertex of the smaller side gives the stated space.
 \end{proof}
 
-\section*{Scope and verification}
-The results concern one pass and input-independent order. Adaptive
-mask queries and multiple passes remain open here. The companion
-tensor manuscript treats bounded local ranks. An earlier combined
-manuscript contained a graph appendix. The proof here is self-contained
-and replaces the earlier routing and prediction argument. It uses
-neither the tensor lower bound nor an unproved communication conjecture.
+\section{A likelihood bound for iterated permutations}\label{secip}
+We now prove the communication estimate used for repeated reads.
+Here a permutation $P$ acts by $e_j\mapsto e_{P(j)}$, so that
+$(P x)_{P(j)}=x_j$. This is the pushforward convention, the transpose
+of the indexing operation in Section~\ref{post}.
 
-Finite checks cover path lengths, recovery of the late input, the
-posterior calculation on small examples, the sampling estimates, the
-numerical bounds and the cographic application. The asymptotic results
-rely on the proofs above.
+Let $U_0=(X,Y)$ be two independent uniform $m$-bit vectors. For
+$i=1,\ldots,r$, let $U_i=(A_i,B_i)$ be a pair of independent uniform
+permutations on $[m]$, with all inputs mutually independent. Put
+$V_0=U_0$ and $V_i=U_iV_{i-1}$, acting separately on the two vectors.
+Alice holds odd indices and Bob holds even indices including zero.
+The target is the inner product modulo two of the two vectors in $V_r$.
+Throughout, $r$ is odd. There are exactly $r$ alternating messages of
+prescribed lengths, starting with Alice. Bob outputs after the last
+message. This order matters. For instance, if Bob could instead send
+one message and Alice could output when $r=1$, sending $X,Y$ would
+cost only $2m$ bits.
+
+\begin{lemma}[Distributional permutation bound]\label{ip}
+Write $H_m=\sum_{j=1}^m1/j$. For any $\lambda>1$, set
+\[
+ h_\lambda=\frac{2(2^\lambda-1)H_m}{\lambda\ln 2}.
+\]
+With $L$ bits of total communication and arbitrary independent
+randomness, the absolute correlation of the answer sign with the
+target sign is at most
+\begin{equation}\label{strong}
+ 2^{(L-\lambda m+\lambda r h_\lambda)/(2\lambda+1)} .
+\end{equation}
+In particular, for $r=o(m/\log m)$ and
+$L\le c\,m\log(m/(r\log m))$ with a sufficiently small absolute $c>0$,
+success is at most $1/2+\exp(-\Omega(m))$.
+\end{lemma}
+
+\sub{Relation to the permutation method}
+Zhang~\cite[Section~7 and Appendix~C]{zhang} studies this composition
+of inner product with pointer chasing. His Theorem~C.1 gives an
+$\Omega_\eta(m\log m)$ bound at constant error for $r=O(m^\eta)$,
+$\eta<1$. We use the same cycle-count mechanism as in his Lemma~7.3,
+Claim~7.4 and Lemmas~7.7 and~C.2. The change is to weight each
+transition by its realized likelihood. Two products, one for each
+parity of the round number, let us sum over all transcripts without
+bucketing their probabilities. This gives the explicit correlation
+bound~\eqref{strong}.
+
+\begin{proof}
+Fix the coins, including private ones. Write $T_i$ for the transcript
+through round $i$, with $T_0$ empty, and $U_{<i}=(U_0,\ldots,U_{i-1})$.
+Define
+\[
+ G_i=(U_{<i-1},T_i),\qquad
+ Q_i=\mathcal L(U_i\mid U_{<i},T_i),\qquad
+ N=(m!)^2,\qquad D_i=NQ_i(U_i).
+\]
+All likelihoods used as denominators are positive on sampled inputs.
+
+\sub{Which law is unchanged}
+Fixing any transcript prefix restricts the two players to a product of
+sets. Each message imposes a condition only on its sender when the
+earlier messages are fixed. Fixing a prefix of the input coordinates
+also preserves this product. Conditional on $G_i$, $U_i$ and
+$U_{i-1}$ therefore belong to independent sides. The law $Q_i$ is
+already determined by $G_i$. Moreover, the message at $i$ imposes no
+further constraint on the holder of $U_{i-1}$ once $U_{<i-1},T_{i-1}$
+are fixed. Consequently the conditional law of $V_{i-1}$ given $G_i$
+is its law given $U_{<i-1},T_{i-1}$. This includes the uniform law
+of $V_0$ when $i=1$.
+
+\sub{A single transcript budget}
+The random variable $C=\prod_{i=1}^rD_i$ satisfies
+\begin{equation}\label{budget}
+ \E C\le 2^L.
+\end{equation}
+Fix $U_0$ and a full transcript $t$. For each prefix of inputs take
+the conditional kernel $Q_i$ with $T_i$ set to the corresponding prefix
+of $t$, using any probability law at impossible histories. The product
+of these kernels sums to one over $U_1,\ldots,U_r$, by summing from
+the last coordinate backwards. Restricting to inputs producing $t$
+can only decrease that sum. The uniform input mass $N^{-r}$ cancels
+the factors $N^r$ in $C$. Summing over at most $2^L$ transcripts
+proves~\eqref{budget}.
+
+\sub{Cost of a collision}
+Let $\kappa(P)$ count cycles, including fixed points. For a uniform
+permutation $P$ and $z\ge1$,
+\[
+ \E z^{\kappa(P)}=\prod_{j=1}^m(1+(z-1)/j)\le e^{(z-1)H_m}.
+\]
+Insert $j$ as a singleton or immediately after one of $j-1$ earlier
+points, with the $j$ choices equally likely. For a fixed pair $u'$
+and a uniform pair $u$, write $K(u,u')$ for the number of vector
+pairs $v$ satisfying $uv=u'v$. Each vector is constant on cycles
+of its relative permutation, so $K$ is two raised to the sum of two
+independent cycle counts. Hence
+\[
+ \big(\E_{\rm unif} K(u,u')^\lambda\big)^{1/\lambda}
+ \le 2^{h_\lambda}.
+\]
+For any pair law $Q$ with density $D(u)=NQ(u)$, H\"older's inequality
+with exponents $\lambda/(\lambda-1),\lambda$ gives
+\begin{equation}\label{weight}
+ \E_{u\sim Q} D(u)^{-1/\lambda}K(u,u')
+ =\E_{\rm unif}D(u)^{1-1/\lambda}K(u,u')\le2^{h_\lambda}.
+\end{equation}
+The same estimate holds for $K_1(u,u')=2^{\kappa(P(u)^{-1}P(u'))}$
+where $P(a,b)=a^{-1}b$, since $P(u)$ is uniform under uniform $u$.
+
+\sub{Transitions before the output}
+For $i<r$ let $p_i$ be the conditional law of $V_i$ given
+$U_{<i},T_i$ and $R_i=4^m p_i(V_i)$, so $R_0=1$. For $1\le i<r$ set
+\[
+ Z_i=2^{-h_\lambda}D_i^{-1/\lambda}R_i/R_{i-1}.
+\]
+We claim $\E[Z_i\mid G_i]\le1$. Conditional on $G_i$, write
+$p=p_{i-1}$, $Q=Q_i$, and $q_v(w)=\Pr_{u'\sim Q}(u'v=w)$.
+For $V_{i-1}=v$ and $U_i=u$ we have $p_i(V_i)=q_v(uv)$.
+Thus the previous probability cancels, giving
+\begin{align*}
+ 2^{h_\lambda}\E[Z_i\mid G_i]
+ &=\sum_{v:p(v)>0}\E_{u\sim Q}D(u)^{-1/\lambda}q_v(uv)\\
+ &\le \E_{u,u'\sim Q}D(u)^{-1/\lambda} K(u,u')
+ \le 2^{h_\lambda}.
+\end{align*}
+Here and below the two draws in such expectations are independent.
+The inequality extends the sum to all vector pairs, then
+uses~\eqref{weight} for each $u'$.
+
+\sub{Last message}
+Given $G_r$, the only unfixed coordinate of Alice is $U_r$.
+Its conditional law $Q_r$ is uniform on a subset, by the product
+description above. In particular $D_r$ is constant given $G_r$.
+Revealing $U_{r-1}$ as well determines Bob's view without changing
+$Q_r$. For $v=(x,y)$ define the conditional sign
+\[
+ f(v)=\E_{u=(a,b)\sim Q_r}(-1)^{\langle ax,by\rangle}.
+\]
+The absolute correlation is at most $\E|f(V_{r-1})|$.
+For independent uniform $x,y$, the product of the signs for $u,u'$
+averages to the probability that $P(u)y=P(u')y$, by summing over $x$
+first. Consequently
+\[
+ 4^{-m}\sum_v f(v)^2=2^{-m}\E_{u,u'\sim Q_r} K_1(u,u').
+\]
+Set $Z_r=2^{m-h_\lambda}D_r^{-1/\lambda}f(V_{r-1})^2/R_{r-1}$.
+Averaging over $V_{r-1}$ given $G_r$ cancels $p_{r-1}$ once more.
+Extending the sum to all $v$ and applying~\eqref{weight} for $K_1$
+gives $\E[Z_r\mid G_r]\le1$.
+
+\sub{Two products}
+Whenever $j\le i-2$, $Z_j$ is determined by $G_i$, since its
+coordinates through $U_j$ and transcript through $T_j$ are known.
+Taking conditional expectations in decreasing order separately gives
+\[
+ A=\prod_{i\ {\rm odd}} Z_i,\qquad B=\prod_{i\ {\rm even}} Z_i,
+ \qquad \E A\le1,\qquad \E B\le1 .
+\]
+We require no independence between these products. The $R_i$ telescope,
+so $|f(V_{r-1})|^2=2^{-m+rh_\lambda}ABC^{1/\lambda}$.
+Since $|f|\le1$, with $w=\lambda/(2\lambda+1)$ we obtain
+\[
+ \E|f|\le \E|f|^{2w}
+ \le 2^{(-m+rh_\lambda)w}
+       (\E A)^w(\E B)^w(\E C)^{w/\lambda}.
+\]
+This is H\"older with $2w+w/\lambda=1$. Substituting~\eqref{budget}
+and averaging over the fixed coins proves~\eqref{strong}.
+
+Finally take $\lambda=\log(m/(128rH_m))$. If $\lambda\ge2$ and
+$L\le\lambda m/32$, then $\lambda r h_\lambda\le m/(64\ln 2)$.
+Since $2\lambda+1\le5\lambda/2$, the bound in~\eqref{strong} is at
+most $2^{-m/3}$. For $r=o(m/\log m)$ this choice of $\lambda$
+diverges and is asymptotic to $\log(m/(r\log m))$, as required.
+\end{proof}
+
+\section{Routing through a prescribed order}\label{routing}
+
+We prove Theorem~\ref{multi}. The two players will simulate successive
+parts of the stream. Each of the permutations in Lemma~\ref{ip} must
+then be encoded by edges that only its owner needs to read. We first
+sample a graph with enough places for these permutations. We cut it
+at those places and prove that reconnecting the pieces according to
+the communication input preserves the distribution.
+
+\subsection{Two ways to assign edges}
+
+Let $u$ be an odd number of messages, starting with Alice and
+alternating, with Bob giving the answer. Set $r=u+2$. We use two
+experiments.
+\begin{itemize}
+\item For insertions, each present edge has a slot. Independently give
+each slot a fair color, Alice or Bob, and independently assign all slots
+distinct ranks by a uniform permutation. Read Alice's slots in increasing
+rank, then Bob's in increasing rank. Conditional on the graph construction,
+the order is uniform by symmetry of the slots. Each replay uses this same
+order. The two players simulate their own parts, exchanging the state
+$u=2p-1$ times. The boundary position is public.
+\item For masks, fix disjoint sets $E_A,E_B$ of addresses, each of size
+at least $\alpha s^2$, for fixed $0<\alpha\le1/2$. Alice alone sees the
+bits in $E_A$, Bob alone those in $E_B$, and both see every other bit.
+Colour an edge by its exclusive owner, leaving shared edges uncolored.
+We allow any $u$-message protocol with the above schedule and fixed
+message lengths.
+\end{itemize}
+Write $L$ for the total cost of the simulation or protocol before
+adding our two messages. Set $a=1$ for insertions and $a=\alpha$ for
+masks. Throughout the construction $r=O(\sqrt{s})$. Put
+\[
+ \beta=(a/2)^4,\qquad h=\lceil 8r/\beta\rceil,\qquad
+ k=\left\lfloor\frac{s-2}{16+8h}\right\rfloor,\qquad
+ K=2hk,\qquad m=\lfloor ak/32\rfloor .
+\]
+Thus $m=\Theta_a(k)=\Theta_a(s/r)$, $K=O_a(rm)$ and $K$ is at most
+polynomial in $k$. We work at sufficiently large $s$.
+
+\sub{Bundles of four paths}
+Use Section~\ref{graph} with $t=1$, $d=5$, writing $x,y$ for its
+controls to reserve $X,Y$ for Lemma~\ref{ip}. Independently of the
+uniform $\pi$ and controls, draw a uniform positive composition
+$\ell_1+\cdots+\ell_k=K$. For each $i$ and $j=\pi(i)$, replace each
+of the two forward and two return permutation edges by a path of
+$2\ell_i-1$ edges through fresh vertices. Regard all four paths as
+running from the $i$ end to the $j$ end, reversing the return paths
+for this description. These four paths form a \emph{bundle}. A
+\emph{gate} is the quadruple of edges at a common odd position in
+the bundle. There are $K$ gates. All their endpoints are distinct,
+since successive odd positions are separated by an even edge.
+
+The open graph now uses $20k+4(K-k)=16k+4K$ vertices on each side.
+Use the four closing paths of Section~\ref{graph} with
+$\Delta=s_0-(16k+4K+2)$, which is even and nonnegative. The endpoint
+permutation still gives the bit $b=\bigoplus_i x_i y_{\pi(i)}$.
+For $b=1$ the two cycles use the starting lanes $\{1,3\}$ and
+$\{2,4\}$ respectively. Each enters every index with one lane in
+each of $\{1,2\}$ and $\{3,4\}$, since the net action of an index
+preserves these pairs. The first switch group swaps the pairs or
+leaves them fixed, and the middle switch acts within a pair. Each
+cycle therefore traverses one forward and one return path at index
+$i$, gaining exactly $4(\ell_i-1)$ vertices. Both cycles have order
+$s_0$. For $b=0$ there is still a single cycle. For the path promise
+delete $R_3L_2$ and, when $s$ is odd, add the two-edge tail at $L_2$.
+
+Label the sides independently and uniformly. The resulting law differs
+from $\mathcal D_s$ in total variation by $2^{-k}$, by the sign
+calculation and transitivity in Section~\ref{graph}. The same holds
+with the insertion order included. A switch has two slots keyed by
+its two left vertices, independent of its control. Every other slot
+is the position of an edge in the construction. We can therefore
+postpone all choices of $x,y$ until after selecting gates.
+
+\sub{Selection}
+A gate has an owner's color if all four edges have that color.
+In each bundle greedily seek the sequence of owners of
+\[
+ A_1,\ldots,A_r, B_r^{-1},\ldots,B_1^{-1}.
+\]
+The owner is Alice for odd subscripts and Bob for even ones. Take the
+first gate of the next required color after the previous choice.
+Scan the entire bundle if necessary. Select the first $m$ successful
+source indices in numerical order and mark the $2r$ chosen gates of
+each. Declare failure if there are too few.
+
+\begin{lemma}\label{route-selection}
+Selection fails with probability at most $\exp(-\Omega_a(k))$.
+\end{lemma}
+\begin{proof}
+Independent geometric lengths on the positive integers with parameter
+$\rho=k/K=1/(2h)$ give the desired composition conditional on sum $K$.
+Each length is at least $h$ with probability
+$(1-\rho)^{h-1}>1/2$. The probability of fewer than $k/3$ such lengths
+is exponentially small in $k$ by Chernoff's bound. Conditioning costs
+at most a polynomial factor, since
+\[
+ \Pr[\text{sum}=K]=\rho\Pr[\operatorname{Bin}(K,\rho)=k]
+ \ge \rho/(K+1),
+\]
+where $k$ is a mode of the binomial law.
+
+Fix $\pi$ and lengths with at least $k/3$ long bundles. For the estimate
+only, expose the first $h$ gates of each of the first
+$n=\lfloor ak/8\rfloor$ long bundles in turn. In the insertion experiment
+each gate has the required color with conditional probability $1/16$.
+For masks expose endpoint labels one edge at a time. At most $4hn$
+labels on each side have been used, so at least
+$\alpha s^2-8hns\ge\alpha s^2/2$ pairs of either exclusive color
+remain, using $8hn\le\alpha hk\le\alpha s/8$. Each next pair is
+uniform among the remaining pairs. Thus in both experiments the next
+gate matches with conditional probability at least $\beta$.
+
+By using a fresh uniform random number for each conditional trial,
+the number of matches dominates a binomial count with parameters
+$h,\beta$ until $2r$ matches have been obtained. As $h\beta\ge8r$,
+the conditional probability a bundle fails is at most
+$\exp(-9r/4)$ by Chernoff's bound. The same coupling across bundles
+gives at least as many successes as $\operatorname{Bin}(n,3/4)$.
+The probability of fewer than $m$ is $\exp(-\Omega_a(k))$.
+\end{proof}
+
+\subsection{The conditional distribution after cutting}
+
+On success let $I$ be the selected sources and $J=\pi(I)$. Remove
+only the marked gates. Each selected bundle leaves $2r+1$ ordered
+pieces, each consisting of four corresponding path fragments. A
+fragment can consist of a single vertex. Keep the following record $F$.
+\begin{itemize}
+\item Keep all unselected bundles, $I,J$, and the rest of the
+construction outside the selected bundles with switch controls blank.
+\item Keep the pieces at each level, including local vertex orders,
+lane identities and lengths. Number the first and last levels by
+increasing $I,J$ respectively. Number each internal level by an
+independent uniform permutation of its $m$ pieces. Erase the original
+associations between levels, absolute cut positions, full lengths of
+selected bundles and any original internal vertex names.
+\item For insertions keep all vertex labels and all slot colors and
+ranks. Attach the slot of each removed edge to its endpoint towards
+the source, also on return paths. Keep other slots at their local
+positions. Discard all former global slot names.
+\item For masks keep all labels except those on endpoints of marked
+gates. Keep the latter only as four unordered pools indexed by owner
+and bipartite side. Endpoint positions remain distinct. All incident
+edges in the record refer to these positions without their erased labels.
+\end{itemize}
+
+\begin{lemma}\label{route-reconnect}
+Conditional on any such record, the $2r$ bijections between successive
+levels are independent uniform permutations of $[m]$. In the mask
+experiment, given these bijections, the missing placements are
+independent across owners and uniform among placements giving every
+marked gate its required color.
+\end{lemma}
+\begin{proof}
+Join successive levels by arbitrary bijections, matching corresponding
+lanes. The cuts are at odd edges, so every join respects the sides.
+The two outer fragments of a strand have odd vertex counts and each
+internal fragment has even vertex count. Thus each new bundle again
+has four equal odd edge lengths, with the same total of $K$ gates
+over all bundles. Local odd edges remain at odd positions.
+
+For insertions every new gate retains its four colors and ranks.
+For masks take any placement giving the required colors. Before
+each marked gate, the entire run skipped while looking for that
+color lies in the preceding piece. Its gates retain their colors
+because they share no endpoints with removed edges. Even edges can
+change addresses freely. The greedy rule therefore selects exactly
+the new joins. The unselected bundles are unchanged, so the first
+$m$ successful sources are still $I$. This is why selection used
+no bound on the depth of a cut.
+
+Each completion recovers a unique original sample. Following the
+joins from the numbered sources recovers $\pi$, all lengths and
+each auxiliary numbering of internal pieces, even if some pieces
+look identical. Reading along the resulting strands restores the
+labels in their original vertex roles and, for insertions, the
+color and rank at every slot. These operations invert the cutting
+procedure. All samples have equal mass since the composition is
+uniform at fixed sum, all numberings are uniform, and the number of
+slots is constant. In particular, moving ranks with the source
+endpoints gives precisely one rank permutation for each proposed
+list of joins in the insertion experiment.
+
+For masks the marked edges of owner $w$ match its $n_w$ left
+positions perfectly to its $n_w$ right positions. Let $H_w$ be the
+zero-one matrix on its two label pools indicating membership in
+$E_w$. There are $n_w!\operatorname{per}(H_w)$ valid placements.
+Indeed one may assign the left labels arbitrarily and then choose a
+perfect matching between the two label pools. The joins then force
+all right labels. This positive count depends only on the record.
+The two owners use disjoint pools and positions, giving the asserted
+product law.
+\end{proof}
+
+\sub{Communicating the missing labels}
+In the mask experiment let $v_w=\operatorname{per}(H_w)/n_w!$,
+the probability that independent uniform placements on the two sides
+are valid for owner $w$. We claim
+\[
+ \Pr[\text{selection succeeds and }\min_w v_w<2^{-2K}]
+ \le 2^{1-K}.
+\]
+Fix $\pi$ and the lengths before exposing labels. There are at most
+$2^K$ possible subsets of marked gates. For each possible subset the
+owner of each mark is prescribed by its order in its bundle. Reveal
+the labels outside these endpoints and the four unordered pools.
+Before testing colors the remaining placements are uniform. For each
+owner the probability that $v_w<2^{-2K}$ and all its marked edges
+have its color is at most $2^{-2K}$. Requiring the selection rule
+to produce this subset can only reduce that joint probability.
+Summing over owners and subsets proves the claim.
+
+Except on this exceptional event, each owner tries $2^{3K}$
+independent uniform placements from a separate public random tape.
+Use the order of positions in $F$ before joining pieces, so the other
+player can recover a placement from its trial number alone. Testing a
+trial needs only the owner's own joins. The first valid trial has the
+required uniform law conditional on success, and the chance of no
+valid trial is at most $\exp(-2^K)$. The trial number or a failure
+symbol uses $3K+1$ bits.
+
+\subsection{The communication simulation}
+
+The players generate the preliminary sample and $F$ with public coins
+independent of the communication input. They use only the record for
+the reconstruction. They now take the actual joins from the input of
+Lemma~\ref{ip}, in the displayed order of the $2r$ permutations.
+By Lemma~\ref{route-reconnect} the joins have precisely their required
+conditional law under uniform input. Alice first sends her trial number
+for masks or a dummy bit for insertions. Bob sends his trial number
+if needed and the following $2k$ controls.
+
+Bob puts $X,Y$ at the coordinates of $x_I,y_J$ in increasing index
+order. He fills all other coordinates with independent fair bits,
+except for one designated coordinate outside $J$ which enforces even
+parity of $y$. This is possible since $m<k$, and gives the exact
+independent control laws because any $m$ coordinates of a uniform
+even string are uniform. The map from the ordered sources to the
+ordered targets is
+\[
+ P=B_1^{-1}\cdots B_r^{-1} A_r\cdots A_1 .
+\]
+Consequently the selected contribution to $b$ is
+\[
+ \bigoplus_{j=1}^m X_jY_{P(j)}
+ =\langle A_r\cdots A_1 X,B_r\cdots B_1Y\rangle\pmod 2 .
+\]
+Bob removes the known contribution of all unselected sources from
+the graph answer by exclusive or.
+
+After these two messages both players know all labels and all edges
+except the other player's marked edges. For insertions these unknown
+slots belong to the other part of the order. Each player can list
+its own edges by rank, with the same list in every pass. For masks
+the unknown edges all lie in the other player's exclusive set.
+This lets each player determine both zeros and ones at every
+address it is entitled to see. The remaining $u$ messages thus
+simulate the prescribed computation, with fresh independent coins
+for that computation. On any failure use dummy messages of the
+prescribed lengths and let Bob guess.
+
+In the ideal experiment with exact conditional sampling on selection
+success, resampling the joins and missing labels preserves the full
+law on that event. Charge the entire probability of selection failure,
+the exceptional event and the two trial failures, and add $2^{-k}$
+for the change of mixture weights. This compares success probabilities
+without assuming that the graph protocol succeeds on any particular
+record. If its success on $\mathcal D_s$ is $P_{\rm graph}$, the
+resulting $r$-message protocol has success at least
+$P_{\rm graph}-\exp(-\Omega_a(m))$ and cost at most
+\[
+ \begin{cases}
+ L+2k+1 & \text{for insertions},\\
+ L+2k+6K+2 & \text{for masks}.
+ \end{cases}
+\]
+The schedule is fixed, Alice starts, and Bob outputs.
+
+\begin{lemma}[Two exclusive sets of addresses]\label{route-private}
+In the mask experiment, for odd $u=o(\log s)$ and some sufficiently
+small $c_\alpha>0$, every protocol as above satisfies
+\[
+ L\le c_\alpha\frac{s\log s}{u+2}
+ \quad\Longrightarrow\quad
+ P_{\rm graph}\le\tfrac12+\exp(-\Omega_\alpha(s/(u+2))).
+\]
+\end{lemma}
+\begin{proof}
+We have $r=u+2=o(\log s)$ and $m=\Theta_\alpha(s/r)$. It follows that
+$r=o(m/\log m)$ and $\log(m/(r\log m))=(1-o(1))\log s$.
+The extra cost $O_\alpha(rm)$ is $o(m\log s)$. Taking $c_\alpha$
+small enough puts the simulation within Lemma~\ref{ip}. Its advantage
+bound and the simulation error give the claim.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{multi}]
+\emph{(a) Replaying one shuffle.}
+Use the insertion experiment with $u=2p-1$, $L\le(2p-1)\lceil S\rceil$.
+Then $r=2p+1$ and $m=\Theta(s/p)$. For
+$p=o(\sqrt{s/\log s})$ we have $\log m=\Theta(\log s)$ and
+\[
+ \frac{m}{r\log m}=\Theta\!\left(\frac{s}{p^2\log s}\right)
+ \longrightarrow\infty .
+\]
+Thus $r=o(m/\log m)$ and the logarithms of the two ratios differ by
+$O(1)$. The extra cost including rounding is $O(k+p)=O(m)$.
+For a sufficiently small absolute $c>0$, the bound
+\[
+ S\le c\frac{s}{p^2}\log\!\left(\frac{s}{p^2\log s}\right)
+\]
+therefore puts the total cost below the threshold of Lemma~\ref{ip}.
+The advantage is at most $\exp(-\Omega(s/p))$, including the
+simulation error.
+
+\smallskip\noindent
+\emph{(b) Replaying one mask order.}
+Fix the tape including the order. Give Alice the first
+$\lfloor s^2/2\rfloor$ addresses and Bob the rest. They exchange
+the state $2p-1$ times. For $p=o(\log s)$, Lemma~\ref{route-private}
+with $\alpha=1/3$ bounds the advantage by $\exp(-\Omega(s/p))$
+when $S\le c s\log s/p^2$ for sufficiently small absolute $c$.
+This holds for every tape and hence also after averaging.
+
+\smallskip\noindent
+\emph{(c) Bounded numbers of reads.}
+Fix the tape and let $q\ge1$ be the fixed maximum multiplicity.
+Append one ignored read of each omitted address. The word now has
+length at most $qs^2$. Divide it into
+$D=\lceil32q^2 4^q\rceil$ consecutive parts of size at most
+$\lceil qs^2/D\rceil$ and independently color each part by a fair
+coin. Put an address in $E_A$ or $E_B$ if all its reads lie in
+parts of that color. The sets are disjoint and each expected size
+is at least $2^{-q}s^2$.
+
+For either color the membership indicators of two addresses are
+independent if they touch disjoint sets of parts. Each address shares
+a part with at most $q\lceil qs^2/D\rceil$ addresses, counting itself.
+The variance of either size is therefore at most
+$s^2q\lceil qs^2/D\rceil$. By Chebyshev's inequality the probability
+of falling below $2^{-q-1}s^2$ is at most $8q^2 4^q/D\le1/4$ for
+large $s$. Fix a coloring giving both densities at least
+$\alpha=2^{-q-1}$.
+
+Merge consecutive parts of the same color and name the starting
+player Alice. Each player knows all the bits needed in its own parts.
+Transmit the state at each change of player and, if Alice ends,
+send her answer to Bob. The message count is odd and at most $D+1$,
+and the cost is $O_q(S+1)$. Lemma~\ref{route-private} gives advantage
+at most $\exp(-\Omega_q(s))$ for $S\le c_qs\log s$ with $c_q$
+sufficiently small. The bound is uniform in the fixed tape.
+
+Finally, for a fixed number of fresh independent insertion shuffles,
+take independent uniform permutations of the full mask and run the
+insertion algorithm on their ones. Conditional on each graph the
+resulting orders are independent uniform edge orders. A counter of
+$O(\log s)$ bits supplies the insertion position within a pass.
+Reducing $c_q$ if necessary absorbs this cost.
+\end{proof}
+
+\section{One pass with quantum memory}\label{quantum}
+
+The stream and the order of access are classical. At each position the
+retained state lives in a space of dimension at most $2^S$, including
+all retained classical information. Given the tape, the next symbol and
+its position specify a quantum channel. A final measurement gives the
+answer. This model allows intermediate measurements and counts any
+information kept for later use towards the space bound.
+
+In a one-way protocol Alice sends a single register $Q$ of dimension
+$q\le 2^S$ to Bob. Take $\kappa=1$ for streaming and for one-way
+communication without prior entanglement. Take $\kappa=2$ for one-way
+communication with an arbitrary prior shared state, with no dimension
+bound. The state may depend on the public coins and the fixed cut,
+and is independent of the inputs given these data. Local computation
+and public coins are free.
+
+\begin{theorem}\label{qmain}
+For either promise, Theorem~\ref{gmain} holds with $S$ measured in
+qubits, including both rates for exponentially small advantage.
+For every fixed $0<\alpha\le 1/2$ and every cut in
+Theorem~\ref{cut}, success on $\mathcal D_s$ is at most
+$1/2+\exp(-\Omega_\alpha(s))$ whenever
+$\kappa S\le c_\alpha s\log s$, uniformly in the prior state.
+For $\lfloor 3s^2/5\rfloor$ early addresses one may use any fixed
+$c<1/18528$ in place of $c_\alpha$. If each present edge
+independently goes to Alice with probability $3/5$ and to Bob
+otherwise, with each player seeing only its own edges, one may use any fixed $c<27/94000$. In the latter two
+bounds the exponent may depend on $c$.
+\end{theorem}
+
+\begin{proof}
+We prove~\eqref{bound} with $2^{\kappa S}$ in place of $2^S$.
+It suffices to treat finite-dimensional prior states. After fixing
+the public coins, normalized projections onto products of finite
+local subspaces approximate any prior density operator in trace norm.
+The change in any answer probability is at most this norm difference,
+and the bound below is uniform in both local dimensions.
+We use the pretty good measurement for guessing an entire input
+independently of the query, as in~\cite{bjl,linwolf}. Here we must
+also count the possible choices of hidden indices.
+
+\sub{A measurement independent of the hidden bits}
+Fix the tape. On successful selection let $Z_0$ be the observation in
+Lemma~\ref{info} with the message removed. Work conditionally on $Z_0$.
+Write $p_\sigma$ for the law of the hidden bijection, $x=X_I$ and
+$y=Y_J$. Let $\rho_\sigma$ be the state available to Bob on receipt
+of $Q$, including his share $B$ of any prior state. We can defer all
+of Bob's local operations until receipt, since they commute with
+Alice's operations. The early input is fixed given $Z_0,\sigma$, so
+$\rho_\sigma$ is independent of $x,y$ given these data. By
+Lemma~\ref{info} the query $(x,y)$ is independent of $\sigma$ and
+determines the late input together with $Z_0$.
+
+Put $(P_\sigma y)_i=y_{\sigma(i)}$ and set
+\[
+  f_\sigma=(-1)^{x^\top P_\sigma y},\qquad
+  \rho=\sum_\sigma p_\sigma\rho_\sigma,\qquad
+  H=\sum_\sigma p_\sigma f_\sigma\rho_\sigma .
+\]
+For fixed $x,y$ the conditional signed correlation is
+$\operatorname{tr}(MH)$ for a Hermitian contraction $M$.
+Indeed, pull the two answer effects back through Bob's computation,
+take their difference and include the known sign from outside $I$.
+On the support of $\rho$, Hilbert--Schmidt Cauchy--Schwarz gives
+\[
+ \big|\operatorname{tr}(MH)\big|^2
+ \le \operatorname{tr}\big[(\rho^{1/4}M\rho^{1/4})^2\big]\,
+      \operatorname{tr}\big[(\rho^{-1/4}H\rho^{-1/4})^2\big]
+ \le \operatorname{tr}\big[(\rho^{-1/4}H\rho^{-1/4})^2\big].
+\]
+For the last inequality, in an eigenbasis of $\rho$ bound
+$\sqrt{\lambda_i\lambda_j}$ by $(\lambda_i+\lambda_j)/2$ in the
+first trace. This gives $\operatorname{tr}(\rho M^2)\le1$.
+All inverse powers act on the support.
+
+The effects $E_\tau=p_\tau\rho^{-1/2}\rho_\tau\rho^{-1/2}$ are positive
+and sum to the support projector. Expanding the last trace gives
+\[
+  \sum_{\sigma,\tau}p_\sigma\operatorname{tr}(\rho_\sigma E_\tau)
+           f_\sigma f_\tau .
+\]
+The coefficients are the joint law of the true bijection and the
+outcome $\tau$ of a measurement depending only on $Z_0$. Averaging
+$f_\sigma f_\tau$ over the query gives
+$2^{-\rk(P_\sigma+P_\tau)}$ by the odd-$m$ parity argument in
+Lemma~\ref{count}. Thus, after charging the selection failure
+probability $\delta$ and applying Cauchy--Schwarz to the remaining
+average, we obtain
+\[
+  (c_*-\delta)_+^2
+  \le \E\big[\ind_{\rm success}\,2^{-\rk(P_\sigma+P_\tau)}\big].
+\]
+
+\sub{Counting nearby outcomes}
+Without prior entanglement every $\rho_\sigma$ is bounded above by
+$I_Q$. With prior entanglement the marginal $\omega_B$ is the same
+for all $\sigma$, since Alice acts locally by a trace-preserving
+channel. In a basis of $Q$ write $R_{ii}$ for the diagonal blocks
+of $\rho_\sigma$. Then
+\[
+  \rho_\sigma\preceq q\sum_i |i\rangle\langle i|\otimes R_{ii}
+          \preceq q I_Q\otimes\omega_B .
+\]
+For the first bound decompose a vector into its $q$ coordinate
+components and apply Cauchy--Schwarz to the sum of their images
+under $\rho_\sigma^{1/2}$. The second follows from
+$\sum_i R_{ii}=\omega_B$. In either case the common upper bound $T$
+has trace at most $q^\kappa$.
+
+Fix $U$, all bits and all original control strings as in
+Lemma~\ref{count}. Each description
+$(I,\pi|_{[k]\setminus I})$ determines $Z_0$ and hence the original
+measurement. For this description sum over compatible $\sigma$.
+Each $\tau$ has at most $V_m(h)$ neighbors, so
+\[
+ \sum_\sigma\ \sum_{\tau:\,d_H(\sigma,\tau)\le h}
+       \operatorname{tr}(\rho_\sigma E_\tau)
+ \le V_m(h)\sum_\tau\operatorname{tr}(T E_\tau)
+ \le V_m(h)2^{\kappa S}.
+\]
+There are at most $\binom rm k!/m!$ descriptions. Dividing by $k!$
+and using the same rank bound for distant pairs proves the claimed
+version of~\eqref{bound}.
+
+The selection estimates in Sections~\ref{mask} and~\ref{insert} now
+give the stated rates. In the edge assignment model use the early
+marks of Section~\ref{insert} as ownership coins. For shuffled streams
+the two independent shuffles there give the required uniform order.
+The prefix state is the one-way message, with the cut position fixed
+by $U$. Finally the classical component algorithm acts on diagonal
+states and gives the matching order of space.
+\end{proof}
+
+\subsection{Distinguishing cycle lengths}\label{profiles}
+Two shapes can have the same number of components and still require
+large space to distinguish. Common components can be left untouched
+throughout the argument.
+
+\begin{cor}[Cycle lengths]\label{profilebound}
+Fix $0<\alpha\le1/2$. Let $F$ be a fixed disjoint union of even-order
+paths and even cycles, possibly empty. Consider the two shapes
+\[
+  F+\sum_{i=1}^a C_{u_i}
+       \qquad\text{and}\qquad
+  F+\sum_{j=1}^b C_{v_j},
+\]
+each on $2s$ vertices, with $a,b\ge1$ and all displayed cycle
+lengths even and at least $\ell$. Choose the shape by a fair coin
+and label its sides uniformly and independently. For some
+$c_\alpha,\gamma_\alpha>0$, for all sufficiently large $\ell$,
+if $\kappa S\le c_\alpha\ell\log\ell$, success is at most
+\[
+   1/2+(a+b-2)\exp(-\gamma_\alpha\ell)
+\]
+for every one-way cut of densities at least $\alpha$. The same holds
+with absolute constants for one-pass masks, uniformly shuffled
+insertions and one-way communication with independent fair ownership
+of the present edges. For the last two models the bound also holds
+on ordinary graphs with a single uniform vertex labelling, arbitrary
+cycle lengths at least $\ell$ and arbitrary common paths and cycles.
+\end{cor}
+
+\begin{proof}
+First compare two cycles of lengths $n_1,n_2\ge\ell$ with their
+merger, leaving the remaining components fixed. In
+Section~\ref{graph} use $t=1$, $d=5$,
+$k=\lfloor(\ell-2)/(4d)\rfloor$ and
+$\Delta_j=n_j-4dk-2$. Give $L_1L_3$ length $2+\Delta_1$ and
+$R_1L_4$ length $3+\Delta_2$, keeping the other two connections.
+The increments are nonnegative and even. When the bit is one the
+paths starting at $L_1,L_3$ give the cycle of length $n_1$, and the
+other two give length $n_2$. When it is zero all four form a single
+cycle. Label all components together, so each conditional shape has
+the required law.
+
+For a fixed cut and fixed $\pi$ the probability of a good index is
+bounded below in terms of $\alpha$ by Lemma~\ref{selection}. Only
+$14k$ vertex roles on each side enter the tests. Expose just these
+roles first, sampling from all $s$ labels on each side. The
+transposition coupling of that lemma gives conditional range at
+most two at every step. Since $G$ is then determined, the lower tail
+at distance $z$ is bounded by $\exp(-z^2/(56k))$. Thus we can select
+an odd $m=\Theta_\alpha(k)$ except with probability
+$\exp(-\Omega_\alpha(k))$ even if $\ell\ll s$. The labels determine
+the edges of all untouched components. Applying the quantum count
+above with $r=k$, say $h=\lfloor m/2\rfloor$, and the mixture
+correction of Section~\ref{graph} gives the bound for one merger.
+
+For masks take a cut halfway through the order. For insertions or
+fair edge ownership one can use the slots of Section~\ref{insert}
+with independent fair marks. Each test then succeeds with probability
+$2^{-4}(1/4)^5$ independently for fixed $\pi$. The same exponential
+selection bound follows. Slot sampling uses only the names of
+present edges. Thus for ordinary graphs we may allow odd increments,
+use a single uniform labelling and give the common components their
+own slots. All edge counts remain fixed across the comparison.
+
+Merge the displayed cycles of each shape to one cycle of their
+common total length. Run the same decision rule throughout, extending
+its transitions arbitrarily to intermediate inputs if necessary.
+Its advantage for a fair pair is bounded by half the absolute
+difference of its two acceptance probabilities. The triangle
+inequality along the $a+b-2$ mergers gives the result.
+\end{proof}
+
+For distinct profiles with $\ell\ge\eta s$ for fixed $\eta>0$,
+the one-pass space is therefore $\Theta_{\eta,\eps}(s\log s)$ at
+any fixed error $\eps<1/2$. Component names suffice to recover all
+component sizes, and degrees distinguish paths from cycles.
+
+For example, the Noisy Gap Cycle problem in~\cite{voronova} has
+$n/(2k)$ common paths on $k$ vertices. Its cycles are either
+$n/(2k)$ copies of $C_k$ or $n/(4k)$ copies of $C_{2k}$, where
+$4k\mid n$. Splitting the latter cycles one at a time takes only
+$n/(4k)$ comparisons. For shuffled edges and independent fair edge
+ownership this gives advantage at most
+$(n/(4k))\exp(-\Omega(k))$ for $\kappa S\le c k\log k$ with an
+absolute $c>0$ and sufficiently large $k$. When $k=\Theta(n)$
+this gives $\Omega(n\log n)$ qubits. Voronova's linear bound
+\cite[Theorems~7.2 and~7.3]{voronova} covers the wider range
+$k\ge1600\log n$.
+
+\section*{Scope and verification}
+The one-pass estimates are tight in order of growth for classical and
+quantum memory. For classical algorithms the same is true of any fixed
+number of passes over complete orders. We do not determine the optimal
+tradeoff for a growing number of passes. In Section~\ref{routing},
+communicating the missing labels costs $O(K)$ bits for arbitrary
+mask cuts, whereas insertion slots carry their ranks without this
+expense. This explains the difference between our sufficient ranges.
+Adaptive mask addresses, quantum access in superposition and quantum
+protocols with multiple rounds are outside these results.
+
+The graph question grew out of a combined manuscript on tensor
+products. The present proofs are self-contained. Finite checks
+include reconnections with changing lengths, likelihood products for
+short protocols, the parity condition, and numerical tests of quantum
+measurements. They illustrate parts of the arguments. The bounds for
+all input sizes and protocols rely on the proofs.
 
 \section*{AI methodology}
 ChatGPT and Codex assisted with the constructions, proofs, literature
@@ -746,6 +1578,21 @@ Optimal two-round communication lower bound for graph connectivity via pointer c
 \bibitem{zhang}
 Z. Zhang. Settling nondeterministic communication complexity of graph connectivity.
 \ax{2610.32346v1}, 2026.
+
+\bibitem{bjl}
+N. G. Boddu, R. Jain and H.-H. Lin.
+On relating one-way classical and quantum communication complexities.
+\ax{2107.11623v5}, 2023.
+
+\bibitem{linwolf}
+H.-H. Lin and R. de Wolf.
+Getting almost all the bits from a quantum random access code.
+\ax{2506.01903}, 2025.
+
+\bibitem{voronova}
+N. Voronova.
+Four ways to stream: Exponential separations from random order and quantum memory.
+\ax{2610.06727v2}, 2026.
 
 \end{thebibliography}
 \end{document}

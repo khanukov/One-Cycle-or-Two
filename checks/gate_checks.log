@@ -1,0 +1,12 @@
+r=1 s=130 pairings=4 single=2 double=2
+  exact legal label assignments per pairing: 485917567651676160000
+  acceptance by owner: 1/900900 1
+  controls: stale labels fail 3/4, frozen lengths exclude 3/4
+r=2 s=178 pairings=16 single=8 double=8
+  exact legal label assignments per pairing: 116877361863498032462929192468611072000000000
+  acceptance by owner: 1/900900 1/1820
+  controls: stale labels fail 15/16, frozen lengths exclude 12/16
+r=3 s=226 pairings=64 single=32 double=32
+  exact legal label assignments per pairing: 2152782663202107423290058753312963486996367252773954265920464486400000000000000000
+  acceptance by owner: 1/7735904619300 1/1820
+  controls: stale labels fail 63/64, frozen lengths exclude 50/64

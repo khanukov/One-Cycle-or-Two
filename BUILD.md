@@ -1,10 +1,10 @@
 # Reproduction and release
 
-This repository contains the manuscript by Dmitry Khanukov, its LaTeX source and submission archive, and twelve finite Python suites with reference logs.
+This repository contains the manuscript by Dmitry Khanukov, its LaTeX source and submission archive, and seventeen finite Python suites with reference logs.
 
 ## Local checks
 
-Use Python 3.10+ with assertions enabled. The reference logs were produced with CPython 3.12.16. The tests use only the standard library. For the document build, install pdfLaTeX, Latin Modern, the AMS packages, microtype, hyperref, xcolor, pdfinfo and pdftotext. On Ubuntu the dependencies can be installed with the following commands.
+Use Python 3.10+ with assertions enabled. The reference logs were produced with CPython 3.12.16. The default test command uses only the standard library. The separate quantum suite requires NumPy (tested with 2.3.5). For the document build, install pdfLaTeX, Latin Modern, the AMS packages, microtype, hyperref, xcolor, pdfinfo and pdftotext. On Ubuntu the dependencies can be installed with the following commands.
 
 ~~~sh
 sudo apt-get update
@@ -15,9 +15,10 @@ make verify
 | Target | What it checks |
 |---|---|
 | make check | SHA-256 manifest, source ZIP, metadata consistency, bibliography keys and local README links |
-| make test | Seven current and five historical suites compared to the tracked logs. See [coverage](checks/COVERAGE.md). |
+| make test | Eleven current and five historical suites compared to the tracked logs. See [coverage](checks/COVERAGE.md). |
 | make paper | Three passes of pdfLaTeX for each variant in a temporary directory, author metadata and agreement of the body text |
-| make verify | All three steps |
+| make verify | All three steps above, also run by GitHub Actions |
+| make quantum | Optional floating-point checks of quantum inequalities against the reference log, run separately from CI |
 
 The named paper is [paper/One-Cycle-or-Two.pdf](paper/One-Cycle-or-Two.pdf). The build reads [the source archive](paper/One-Cycle-or-Two-arXiv.zip) and [the review wrapper](paper/blind.tex). It writes build/main.pdf and build/blind.pdf. The review copy omits the byline and author metadata. Citations and repository links may still identify the author.
 

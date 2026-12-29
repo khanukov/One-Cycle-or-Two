@@ -2,7 +2,13 @@
 
 The [previous stand-alone draft](https://github.com/khanukov/One-Cycle-or-Two/tree/0d7df55a33ec4e592ce3ddf1a03dfa5bf237e28a) proved the fixed-error space bound by breaking four routes at different depths and predicting one queried permutation image. The current proof encodes a permuted inner product, controls the full conditional distribution of a hidden bijection and treats uniformly shuffled insertions directly.
 
-## Comparison of statements
+## Repeated reads and quantum memory
+
+Relative to [the one-pass revision](https://github.com/khanukov/One-Cycle-or-Two/tree/dc4868bb8d83a25630ae26b7a9bcf0fe6f107af2), Theorem 3 distinguishes replay, fresh shuffles and bounded mask reads. Section 7 uses likelihood weights and separate products over odd and even rounds. Section 8 gives a conditional count for reconnections, including the labels of endpoints for mask queries. Section 9 extends the original one-pass proof to quantum memory and to prescribed lists of cycle lengths.
+
+The protocol starts with Alice and ends with Bob computing the answer. Reversing this convention already permits a short exact protocol at one round. The word-coloring argument pads missing addresses before it partitions the reads. The test suite includes counterexamples to freezing the original bundle lengths, using the wrong order of inverse maps, and conditioning on one extra coordinate in a transition.
+
+## Comparison of the one-pass statements
 
 - The graph promises and the tight fixed-error order of growth are unchanged. The path statement specifies a hard pair of component sizes for both parities of the side size.
 - The new theorems bound the advantage on a single distribution of uniformly labelled graphs. Below explicit rates this advantage is exponentially small. The one-way theorem covers every fixed cut with both densities bounded below.
@@ -12,7 +18,7 @@ The [previous stand-alone draft](https://github.com/khanukov/One-Cycle-or-Two/tr
 
 In [the former Lemma 4](https://github.com/khanukov/One-Cycle-or-Two/blob/0d7df55a33ec4e592ce3ddf1a03dfa5bf237e28a/paper/main.tex), the description reconstructs the observation $Z$ before the original predictors are applied. Each predictor uses its law conditional on $Z$ alone. The success set $F$ guarantees that those predictions recover the missing images. It supplies no extra conditioning to the predictors.
 
-In the current Lemma 5 the decoder draws a second bijection using only the observation $Z$. The proof subsequently fixes more variables solely to count descriptions. It never updates the decoder with these variables. Odd residual size keeps the rank identity valid on either parity slice.
+In the current Lemma 6 the decoder draws a second bijection using only the observation $Z$. The proof subsequently fixes more variables solely to count descriptions. It never updates the decoder with these variables. Odd residual size keeps the rank identity valid on either parity slice.
 
 ## Attribution and reproducibility
 

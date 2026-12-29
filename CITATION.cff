@@ -9,7 +9,8 @@ authors:
 repository-code: "https://github.com/khanukov/One-Cycle-or-Two"
 license: MIT
 abstract: >-
-  Python checks and reference outputs for parity switches, posterior counts, slot orders, cut estimates, finite bounds and cographic ranks
+  Python checks and reference outputs for parity switches, posterior counts, slot orders, cut estimates, finite bounds, cographic ranks,
+  iterated permutations, reconnections, cycle lengths and quantum measurements
   in One Cycle or Two in a Random-Order Edge Stream.
 keywords:
   - graph streaming
@@ -18,6 +19,8 @@ keywords:
   - connectivity
   - cycle detection
   - communication complexity
+  - multipass streaming
+  - quantum streaming
 preferred-citation:
   type: unpublished
   title: "One Cycle or Two in a Random-Order Edge Stream"
@@ -27,4 +30,4 @@ preferred-citation:
       orcid: "https://orcid.org/0000-0002-2693-4835"
   year: 2026
   url: "https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/One-Cycle-or-Two.pdf"
-  notes: "Manuscript of 29 December 2026."
+  notes: "Extended manuscript of 29 December 2026."
