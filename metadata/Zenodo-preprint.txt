@@ -25,7 +25,6 @@ Publication date
 Creator
 Family name: Khanukov
 Given names: Dmitry
-ORCID: 0000-0002-2693-4835
 
 Description
 Keeping a component label for each vertex of an undirected graph uses O(N log N) bits. We show that deciding connectivity alone requires Θ(N log N) bits when the edges arrive in uniformly random order. This holds for every fixed positive number of passes and every fixed worst-case error below 1/2, whether each pass replays the same order or uses an independent shuffle.

@@ -3,8 +3,7 @@
   "description": "Software, LaTeX source and reference outputs accompanying Dmitry Khanukov's Tight Space Bounds for Graph Connectivity in Random-Order Streams. The finite checks cover parity switches, conditional predictions, cut probabilities, insertion slots, numerical bounds, cographic ranks, likelihood products, window searches, reconnections, cycle lengths and quantum measurements. Lean 4 proofs cover the local lane, parity and offset identities. Historical tests are reported separately.",
   "creators": [
     {
-      "name": "Khanukov, Dmitry",
-      "orcid": "0000-0002-2693-4835"
+      "name": "Khanukov, Dmitry"
     }
   ],
   "upload_type": "software",
