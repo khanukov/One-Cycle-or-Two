@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "Please cite the manuscript for the theorems and this repository for the computational checks."
+type: software
+title: "One Cycle or Two — Reproducibility Materials"
+authors:
+  - family-names: Khanukov
+    given-names: Dmitry
+    orcid: "https://orcid.org/0000-0002-2693-4835"
+repository-code: "https://github.com/khanukov/One-Cycle-or-Two"
+license: MIT
+abstract: >-
+  Python checks and reference outputs for routing, separate cuts, suffix reconstruction and bipartite graph masks
+  in One Cycle or Two in a Random-Order Edge Stream.
+keywords:
+  - graph streaming
+  - random order
+  - space complexity
+  - connectivity
+  - cycle detection
+  - communication complexity
+preferred-citation:
+  type: unpublished
+  title: "One Cycle or Two in a Random-Order Edge Stream"
+  authors:
+    - family-names: Khanukov
+      given-names: Dmitry
+      orcid: "https://orcid.org/0000-0002-2693-4835"
+  year: 2026
+  url: "https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/One-Cycle-or-Two.pdf"
+  notes: "Manuscript of 28 December 2026."

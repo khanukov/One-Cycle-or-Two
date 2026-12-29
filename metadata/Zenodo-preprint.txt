@@ -1,0 +1,27 @@
+Resource type
+Publication / Preprint
+
+Title
+One Cycle or Two in a Random-Order Edge Stream
+
+Creator
+Khanukov, Dmitry
+ORCID 0000-0002-2693-4835
+
+Language
+English
+
+Description
+In a simple bipartite graph with s vertices per side and even s, distinguishing one cycle of length 2s from two disjoint cycles of length s requires Θ(s log s) bits in one pass over uniformly random edge insertions, for any fixed worst-case error below 1/2. The same asymptotic space suffices and is necessary for a Hamilton path versus a path and a disjoint cycle.
+
+The lower bound also holds when the algorithm inspects every potential edge in any input-independent distribution of orders. The proof uses four collections of paths with a shared endpoint permutation. It accounts for the information in their separate cut locations when recovering permutation images. An application determines the one-pass space for the tensor product of two circuits of arbitrary lengths.
+
+Keywords
+graph streaming, random order, space complexity, connectivity, cycle detection, communication complexity
+
+Supplementary materials
+https://github.com/khanukov/One-Cycle-or-Two
+
+Related manuscript
+One-Pass Space and Decision Diagrams for Tensor Products of Vector Configurations
+https://github.com/khanukov/Tensor-Matroid-Streaming

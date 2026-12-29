@@ -1,0 +1,22 @@
+{
+  "title": "One Cycle or Two — Reproducibility Materials",
+  "description": "Software and reference outputs accompanying Dmitry Khanukov's manuscript One Cycle or Two in a Random-Order Edge Stream. The archive includes Python checks of routing, separate cuts, suffix reconstruction and bipartite graph masks, the manuscript, LaTeX sources and build instructions.",
+  "creators": [
+    {
+      "name": "Khanukov, Dmitry",
+      "orcid": "0000-0002-2693-4835"
+    }
+  ],
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "mit",
+  "language": "eng",
+  "keywords": [
+    "graph streaming",
+    "random order",
+    "space complexity",
+    "connectivity",
+    "cycle detection",
+    "communication complexity"
+  ]
+}
