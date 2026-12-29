@@ -1,0 +1,7 @@
+t=1: path and cycle counts by bit: 48 16 24 8
+t=2: path and cycle counts by bit: 480 288 240 144
+t=4: path and cycle counts by bit: 20 28 10 14
+t=15: path and cycle counts by bit: 20 28 10 14
+t=24: path and cycle counts by bit: 40 8 20 4
+t=32: path and cycle counts by bit: 20 28 10 14
+t=128: path and cycle counts by bit: 32 16 16 8

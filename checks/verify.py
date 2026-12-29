@@ -1,10 +1,11 @@
-"""Run the two graph suites with Python 3.10+."""
+"""Run current and historical finite checks with Python 3.10+."""
 from pathlib import Path
 import subprocess
 import sys
 
 BASE = Path(__file__).resolve().parent
-CURRENT = ("graph", "route")
+CURRENT = ("switch", "decoder", "replica", "variance", "slots", "bounds", "cographic")
+HISTORICAL = ("graph", "route", "construction", "suffix", "posterior")
 
 
 def check(name):
@@ -24,3 +25,6 @@ if __name__ == "__main__":
         raise SystemExit("Use Python 3.10+ with assertions")
     for name in CURRENT:
         check(name)
+    for name in HISTORICAL:
+        check("legacy/" + name)
+    print(f"{len(CURRENT)} current and {len(HISTORICAL)} historical suites passed")

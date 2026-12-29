@@ -1,0 +1,3 @@
+Exact two-shuffle law: all 720 orders of six slots have equal mass
+Ordered prefix and suffix checks: 384 at t=3 (path) and t=15 (cycle)
+Negative control: reverse keys by j give three candidate lists and three suffixes per tape

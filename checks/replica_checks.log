@@ -1,0 +1,6 @@
+Odd residual size 1 permutations on both slices: 1
+Odd residual size 3 permutations on both slices: 6
+Odd residual size 5 permutations on both slices: 120
+Odd residual size 7 permutations on both slices: 5040
+Biased posterior: 4 second moments, even-size negative control
+Image-dependent selection: 40320 permutations, 29524 descriptions, sizes [1, 2, 3, 4] failures 4024

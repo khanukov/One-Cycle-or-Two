@@ -9,7 +9,7 @@ authors:
 repository-code: "https://github.com/khanukov/One-Cycle-or-Two"
 license: MIT
 abstract: >-
-  Python checks and reference outputs for routing, separate cuts, suffix reconstruction and bipartite graph masks
+  Python checks and reference outputs for parity switches, posterior counts, slot orders, cut estimates, finite bounds and cographic ranks
   in One Cycle or Two in a Random-Order Edge Stream.
 keywords:
   - graph streaming
@@ -27,4 +27,4 @@ preferred-citation:
       orcid: "https://orcid.org/0000-0002-2693-4835"
   year: 2026
   url: "https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/One-Cycle-or-Two.pdf"
-  notes: "Manuscript of 28 December 2026."
+  notes: "Manuscript of 29 December 2026."

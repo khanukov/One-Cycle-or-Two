@@ -1,6 +1,6 @@
 {
   "title": "One Cycle or Two — Reproducibility Materials",
-  "description": "Software and reference outputs accompanying Dmitry Khanukov's manuscript One Cycle or Two in a Random-Order Edge Stream. The archive includes Python checks of routing, separate cuts, suffix reconstruction and bipartite graph masks, the manuscript, LaTeX sources and build instructions.",
+  "description": "Software, LaTeX source and reference outputs accompanying Dmitry Khanukov's One Cycle or Two in a Random-Order Edge Stream. The finite checks cover parity switches, conditional predictions, cut probabilities, insertion slots, numerical bounds and cographic ranks. Historical tests are reported separately.",
   "creators": [
     {
       "name": "Khanukov, Dmitry",

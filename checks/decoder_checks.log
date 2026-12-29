@@ -1,0 +1,3 @@
+Late-mask reconstructions: 1152 at t=3,4,24 with both active parities
+Three fixed cuts, two parity classes, 6 permutations and 32 hidden-bit assignments each
+Negative control: one leaked prefix address per incorrect omission

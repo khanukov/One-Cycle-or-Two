@@ -5,9 +5,11 @@ Authors
 Dmitry Khanukov
 
 Abstract
-A simple bipartite graph has $s$ vertices on each side, where $s$ is even. Its edges arrive once each in uniformly random order. Distinguishing a single cycle of length $2s$ from two disjoint cycles of length $s$ each requires $\Omega_\varepsilon(s\log s)$ bits in one pass for any fixed worst-case error $\varepsilon<1/2$. A component partition matches this bound. The same complexity holds for a Hamilton path versus a path and a disjoint cycle.
+A simple bipartite graph has $s$ vertices on each side. For even $s$, distinguishing one cycle of length $2s$ from two cycles of length $s$ each requires $\Theta(s\log s)$ bits in one pass over uniformly shuffled edges at any fixed error below $1/2$. The same bound holds for a Hamilton path versus a path and a disjoint cycle.
 
-The lower bound also allows the algorithm to choose any input-independent distribution of orders in which to inspect all potential edges, including absences. We encode a permutation in four collections of paths. Each path can be broken at a different early edge. A description of the remaining pieces lets us charge the space for predicting permutation images without assuming that the observed lengths are independent of the permutation. As an application we determine the one-pass space for the tensor product of two circuits of arbitrary lengths.
+We prove a stronger statement for membership masks. Across every fixed partition of the potential edges into two parts of constant positive density, a one-way protocol with sufficiently small constant times $s\log s$ bits has exponentially small advantage over guessing. The input is a fair choice of the two shapes followed by uniform bipartite labelling. This covers any input-independent distribution of inspection orders, including inspections of absent edges.
+
+Four paths compute a permuted inner product. Chains of switches hide the input bits on one side of the cut while the other side sees the corresponding permutation edges. A count of nearby permutations bounds the information carried across the cut. We also give explicit finite bounds and an application to the tensor product of two circuits.
 
 Suggested primary category
 cs.DS

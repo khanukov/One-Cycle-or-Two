@@ -43,72 +43,107 @@
 \vspace{6mm}
 \ifdefined\Blind\else
 \noindent{\sffamily\large Dmitry Khanukov}\par
-\noindent{\sffamily\small 28 December 2026}\par
+\noindent{\sffamily\small 29 December 2026}\par
 \fi
 \vspace{12mm}
 \begin{list}{}{\setlength{\leftmargin}{0pt}\setlength{\rightmargin}{8mm}
   \setlength{\parsep}{6pt}\setlength{\itemindent}{0pt}}
 \item[] {\sffamily\bfseries\large\color{accent}Abstract}\par
 % BEGIN ABSTRACT
-A simple bipartite graph has $s$ vertices on each side, where $s$ is even. Its edges arrive once each in uniformly random order. Distinguishing a single cycle of length $2s$ from two disjoint cycles of length $s$ each requires $\Omega_\varepsilon(s\log s)$ bits in one pass for any fixed worst-case error $\varepsilon<1/2$. A component partition matches this bound. The same complexity holds for a Hamilton path versus a path and a disjoint cycle.
+A simple bipartite graph has $s$ vertices on each side. For even $s$, distinguishing one cycle of length $2s$ from two cycles of length $s$ each requires $\Theta(s\log s)$ bits in one pass over uniformly shuffled edges at any fixed error below $1/2$. The same bound holds for a Hamilton path versus a path and a disjoint cycle.
 
-The lower bound also allows the algorithm to choose any input-independent distribution of orders in which to inspect all potential edges, including absences. We encode a permutation in four collections of paths. Each path can be broken at a different early edge. A description of the remaining pieces lets us charge the space for predicting permutation images without assuming that the observed lengths are independent of the permutation. As an application we determine the one-pass space for the tensor product of two circuits of arbitrary lengths.
+We prove a stronger statement for membership masks. Across every fixed partition of the potential edges into two parts of constant positive density, a one-way protocol with sufficiently small constant times $s\log s$ bits has exponentially small advantage over guessing. The input is a fair choice of the two shapes followed by uniform bipartite labelling. This covers any input-independent distribution of inspection orders, including inspections of absent edges.
+
+Four paths compute a permuted inner product. Chains of switches hide the input bits on one side of the cut while the other side sees the corresponding permutation edges. A count of nearby permutations bounds the information carried across the cut. We also give explicit finite bounds and an application to the tensor product of two circuits.
 % END ABSTRACT
 \end{list}
 \clearpage
 \pagestyle{myheadings}
 \markright{\textcolor{ink}{\sffamily\small One cycle or two in a random-order edge stream}}
-\section{A graph problem with a one-bit answer}
-How much of a permutation must an algorithm remember to tell whether a
-graph is connected? The permutation need never appear as a list. It can
-be distributed along paths in a graph in which every vertex has degree
-two. We prove that even a random arrival order can force the algorithm
-to remember information of the same order as an entire permutation.
 
-\sub{Two input models}
-The vertices are labelled. We give the algorithm both sides of the
-bipartition and the number of edges. In the \emph{random insertion model}
-each present edge of a fixed simple graph occurs once, in uniformly random
-order. In the \emph{mask model} the algorithm first draws a permutation of
-all potential bipartite edges from any distribution independent of the
-graph. It reads a bit at each position, including absences. Its random
-tape fixes both the permutation and all its transition functions.
-Position and tape are free, computation is unrestricted, and at any cut
-the state takes at most $2^S$ values. The answer is required after one
-pass with error at most $\eps<1/2$ on each promised input, averaging
-over all randomness, including the order. Write $\gamma=1-2\eps$.
-All logarithms are binary unless written $\ln$.
+\section{What must cross a cut?}
+A graph in which every vertex has degree two is a disjoint union of
+cycles. Suppose it has either one component or two of equal size.
+The degrees tell us nothing about this single bit. We ask how much
+memory the bit costs when the edges arrive in random order, and how
+much freedom to choose the order can help.
+
+\sub{Inputs and cost}
+The two labelled sides have $s\ge4$ vertices each. Write $P_j,C_j$ for a
+path and a cycle on $j$ vertices, and $+$ for disjoint union. Let
+$s_0=2\lfloor s/2\rfloor$. The two promises studied here are
+\[
+\begin{array}{c|cc|c}
+ & b=0 & b=1 & \text{edges}\\ \hline
+\text{cycles ($s$ even)} & C_{2s} & C_s+C_s & 2s\\
+\text{paths} & P_{2s} & P_{2s-s_0}+C_{s_0} & 2s-1 .
+\end{array}
+\]
+For each row let $\mathcal D_s$ choose the column by a fair coin and
+label that shape uniformly, preserving the sides. All components have
+even order, so either choice of the two sides on any component gives
+the same law. All graphs are simple.
+
+In a \emph{random insertion stream}, each present edge appears once
+in uniformly random order independent of the algorithm's coins. In a \emph{mask stream}, the algorithm
+chooses any distribution on permutations of the $s^2$ potential edges
+independently of the input. It sees a membership bit at every address.
+A random tape fixes the order in the mask model and the transition
+rules in both models. The sides, input length, position and tape are
+free. Computation is unrestricted. At any position there are at most
+$2^S$ states. Error on a fixed input averages over order and coins.
+Logarithms are binary except for $\ln$.
 
 \begin{theorem}\label{gmain}
-On a bipartite graph with $s$ vertices on each side, the optimal
-one-pass space in each model is $\Theta_\eps(s\log s)$ bits for each
-of the following problems.
-\begin{enumerate}
-\item Distinguish a Hamilton path from a path and a disjoint cycle.
-\item For even $s$, distinguish one cycle of length $2s$ from two disjoint
-cycles of length $s$ each.
-\end{enumerate}
+For each promise in either model, the one-pass space at any fixed
+worst-case error $\eps<1/2$ is $\Theta_\eps(s\log s)$ bits.
+More precisely, on $\mathcal D_s$ the success probability is at most
+$1/2+\exp(-\Omega(s))$ if $S\le c\,s\log s$ for any fixed
+\[
+ 0<c<\begin{cases}
+ 1/18528 & \text{for masks},\\
+ 27/94000 & \text{for random insertions}.
+ \end{cases}
+\]
+The constants in the exponent may depend on $c$.
 \end{theorem}
-The first pair has $2s-1$ edges and the second $2s$. The lower bound
-covers exact connectivity in both cases and acyclicity in the first.
-Storing a component name per vertex proves the upper bounds.
-For the lower bounds it suffices to treat masks. A uniformly random
-permutation of all potential edges induces a uniform order on the
-present edges for every fixed input. A mask algorithm can therefore
-simulate a random insertion algorithm using an extra $O(\log s)$ bits
-for the insertion index. The reduction uses the uniform permutation,
-whereas our mask lower bound allows every input-independent distribution.
 
-\sub{Proof idea}
-Place the cut early enough that a query can usually be made in the suffix.
-To hide a permutation image we then need a path with at least one edge
-before the cut. A random relabelling gives us many opportunities even
-for the worst order. Four paths implement the degree-two constraint.
-We break them at potentially different positions and describe their
-pieces from opposite ends. The descriptions reveal the suffix without
-explicitly pairing the pieces. We charge the information in their
-lengths as well as the information in the streaming state.
+\begin{theorem}[Every fixed cut]\label{cut}
+Partition the $s^2$ addresses into early and late sets in any way,
+each with density at least a fixed $0<\alpha\le1/2$. Alice sees the early
+bits and Bob the late bits. For some $c_\alpha>0$, any randomized
+one-way protocol with at most $2^{c_\alpha s\log s}$ possible messages to Bob has
+success at most $1/2+\exp(-\Omega_\alpha(s))$ on $\mathcal D_s$.
+For $\lfloor 3s^2/5\rfloor$ early addresses one may use any fixed
+$c<1/18528$, with the exponent allowed to depend on $c$.
+\end{theorem}
 
+\sub{Consequences}
+A state after a fixed prefix is a one-way message. The same distribution
+$\mathcal D_s$ works for every cut, so fixing the tape before applying
+Theorem~\ref{cut} and then averaging is legitimate. A uniform order
+of all addresses restricts to a uniform order of the present edges.
+Here even the insertion index at the cut costs no message bits. Bob
+can count the late ones and subtract from the known edge count. Thus
+the mask argument alone gives both orders of growth. A direct analysis
+of insertions improves the constants in Section~\ref{insert}.
+For the upper bound keep one component name per vertex and merge
+classes at each edge. The path lower bound also applies when the
+two disconnected component sizes are left unspecified.
+
+\sub{How the proof works}
+A permutation connects two bit vectors. Their permuted inner product
+determines the entire graph shape. We split each bit into a parity
+of many switches. A chain needs only one switch wholly in the late
+part to hide its bit from Alice. On many indices the permutation
+edges are early while the bits are hidden. Even with all other
+information given away, Bob must predict a bilinear form with an
+unknown permutation. The key issue is that selecting these indices
+can itself reveal information about the permutation. Section~\ref{post}
+counts the possible selections and handles arbitrary conditional laws.
+Section~\ref{mask} proves the cut estimates.
+
+\subsection{Relation to earlier bounds}
 \sub{Connectivity and stream order}
 On $N$ vertices, Sun and Woodruff~\cite[Theorems~3 and~7]{sunwood}
 proved $\Omega(N\log N)$ one-way bounds for connectivity and cycle-freeness.
@@ -139,239 +174,458 @@ study the parity of edge labels on a cycle. Assadi and
 Sundaresan~\cite[Theorem~1 and Corollary~5.2]{ngc} obtain a linear
 communication lower bound for noisy gap cycle counting and apply it
 to additive estimation of the number of components. Our two unweighted
-cases differ by one component. The permutation, bit-controlled swap and
-inverse permutation in our routing are the pattern of
-\cite[Definition~3.7]{ngc}. We give the four routes independent internal vertex assignments,
-allow distinct cuts on them, and charge the prefix state for predicting
-their common missing image. An extra path makes the two cycle lengths equal.
-The equal-cycle promise also arises in massively parallel
-computation~\cite{mpc}. Our sequential space bound gives no parallel
-round lower bound.
+cases differ by one component. The equal-cycle promise also arises in
+massively parallel computation~\cite{mpc}. We draw no parallel round
+conclusion.
 
+\sub{Permutation constructions}
+Radhakrishnan, Reddy and Venkat~\cite{rrv} prove a tight two-round
+communication bound for connectivity via pointer chasing.
+Zhang~\cite[Corollary~6.3]{zhang} obtains
+$\Omega((N/p^2)\log N)$ for $p=o(\log N)$ passes in the usual
+arbitrary-order setting. His Lemma~6.5 uses one cycle versus three
+of lengths $N/2,N/4,N/4$. The simulation by consecutive player
+blocks leaves the uniformly shuffled case open.
 
+Our routing adapts the four-track inner-product construction
+of Zhang~\cite[Section~6.1, equations (10)--(11)]{zhang}.
+The permutation, swap and inverse permutation, and the selection of
+indices according to edge ownership, have precedents in Assadi and
+Sundaresan~\cite[Definitions~3.7 and~4.3, Lemma~4.4]{ngc}.
+Zhang's Theorem~7.1 studies the communication problem of inner product
+composed with pointer chasing. Here the partition is imposed on
+individual addresses. We need a bit that survives every such partition
+of constant densities and gives exactly the two promised shapes.
+We use separate parity shares, an even-parity constraint and a choice
+of end connections. The posterior estimate below is proved directly.
 
-\section{Routing a random bit}\label{routing}
-Take
+\section{Encoding the bit by four paths}\label{graph}
+Choose integers $t\ge1$ and $k\ge2$ with $4dk+2\le s$, where $d=3t+2$.
+Let $\pi$ be a uniform permutation of $[k]$, let $X$ be uniform on
+$\{0,1\}^k$, and let $Y$ be uniform on the even-parity vectors in
+$\{0,1\}^k$, independently. The target is
 \[
- \theta=\gamma/16,\qquad
- h=\left\lceil\frac{\ln(32/\gamma)}{\theta}\right\rceil,\qquad
- k=\lfloor s/(8(h+1))\rfloor .
+ b=\bigoplus_{i=1}^k X_iY_{\pi(i)} .
 \]
-Take $s$ sufficiently large in terms of $\eps$ and $k\ge2$.
-Draw one uniform permutation $\pi$ of $[k]$ and independent fair bits
-$B_1,\ldots,B_k$. All input choices are independent of the tape.
+A \emph{switch} on two lanes is a matching from two left vertices to
+two right vertices. Bit zero connects them straight, bit one crosses
+them. Its two possibilities occupy the four addresses of a $K_{2,2}$.
+To implement a transposition controlled by a bit, put $t$ switches
+in series with a uniform $t$-bit control string of that parity.
+Use fresh independent strings conditional on the bits, even for
+repeated uses of the same bit.
 
-\sub{Four copies}
-Construct four disjoint collections $P_0,P_1,Q_0,Q_1$ of paths.
-Each collection has layers $0,\ldots,2h$ with $k$ vertices per layer,
-starting on the left and alternating sides. The route from source $i$
-in layer zero ends at terminal $\pi(i)$ in layer $2h$. In each internal
-layer independently assign the $k$ source indices to the $k$ vertices
-by a uniform bijection. Do this independently in the four collections.
-Connect consecutive vertices of each route. Only the permutation of the
-endpoints is shared. Each join below uses a fresh right vertex of degree
-two between two left vertices.
-
-\sub{Routing and the query}
-For every $j$ and $b\in\{0,1\}$ join terminal $j$ of $P_b$ to terminal
-$j$ of $Q_{b\oplus B_j}$. The intervening right vertex is indexed by
-$(j,b)$ independently of $B_j$. Write $p_{i,b},q_{i,b}$ for starts in
-the respective copies. Following a path through the two copies takes
-$p_{i,b}$ to $q_{i,b\oplus B_{\pi(i)}}$, because the other copy implements the inverse endpoint permutation $\pi^{-1}$ when traversed backwards.
-
-Join $q_{i,0}$ to $q_{i,1}$ for each $i$, and $p_{i,1}$ to $p_{i+1,0}$
-for $i<k$. The resulting path runs from $p_{1,0}$ to $p_{k,1}$, using
-$4(h+1)k$ left and $4hk+2k+k+(k-1)$ right vertices.
-Reserve a separate alternating path $P_*$ with
-$u=\lfloor s/2\rfloor-2(h+1)$ vertices on each side and endpoints
-$L_*,R_*$ on the left and right. For large $s$, $u\ge1$ and
-$4(h+1)k+u\le s$. Extend the main path at $p_{1,0}$ by all unused
-vertices starting on the right and alternating. It ends on the right
-since there is one more unused right vertex. For the cycle problem only,
-add an edge from this end to $p_{k,1}$. This is the reference graph,
-which may be off the promise. Independently relabel each side uniformly.
-
-For query $i<k$, let $a_i$ and $c_i$ be the right joining vertices between
-the two $q$ starts and between the consecutive $p$ starts, respectively.
-Delete the edges $q_{i,1}a_i,p_{i,1}c_i$ and add
-$a_iL_*,R_*p_{i,1},q_{i,1}c_i$. The new connections are
+\sub{Stages}
+Each of $d$ stages has $4k$ fresh vertices on each side, indexed by
+an index in $[k]$ and a lane in $[4]$. It matches the left vertices
+to the right ones. Connect every right vertex to the left vertex of
+the next stage with identical index and lane. At the final stage
+connect each such vertex of index $i<k$ back to the first stage at
+index $i+1$ on its lane. The following table specifies the matchings.
+Put $A=(1\,3)(2\,4)$ and $B=(1\,2)$.
 \[
- q_{i,0}\ \text{through }a_i\text{ and } P_*\ \text{to}\ p_{i,1},
- \qquad q_{i,1}\ \text{through }c_i\ \text{to}\ p_{i+1,0}.
+\begin{array}{c|l|l}
+\text{stages}&\text{index action}&\text{lane action over the stages}\\ \hline
+1,\ldots,t& i\mapsto i&A^{X_i}\text{ via two chains}\\
+t+1&i\mapsto\pi(i)\text{ on lanes 1,2}&\text{identity}\\
+t+2,\ldots,2t+1&j\mapsto j&B^{Y_j}\text{ via one chain}\\
+2t+2&j\mapsto\pi^{-1}(j)\text{ on lanes 1,2}&\text{identity}\\
+2t+3,\ldots,3t+2&i\mapsto i&A^{X_i}\text{ via two fresh chains}
+\end{array}
 \]
-If $B_{\pi(i)}=0$ the segment still goes from $p_{i,0}$ to $p_{i+1,0}$
-through both routes and now includes $P_*$. If $B_{\pi(i)}=1$ the route
-from $p_{i,1}$ to $q_{i,0}$ closes into a cycle with $P_*$, leaving the
-other route in the main component. The separate cycle has $2(h+1)+u$
-left vertices from the two matching chains and $P_*$, and as many right
-vertices. Its length is exactly $s$ for even $s$. Thus in both problems
-we score $Y_i=+1$ for two components and $Y_i=-1$ for one. The number of edges is $2s-1$ for
-the path problem and $2s$ for the cycle problem, independently of the bit.
+Unspecified indices and lanes are unchanged. Write $L_a$ for lane $a$
+at the first left boundary at index 1, and $R_a$ for its counterpart
+at the last right boundary at index $k$.
 
+\begin{lemma}\label{paths}
+The open graph consists of four disjoint paths of $2dk$ vertices,
+from $L_a$ to $R_{\tau^b(a)}$ with $\tau=(1\,2)(3\,4)$.
+\end{lemma}
+\begin{proof}
+Between the permutation and its inverse the first two lanes stay
+within their pair. The other two bypass both permutations. Thus all
+lanes return to index $i$ before the last group of switches. The
+net permutation at this index is
+$A^{X_i} B^{Y_{\pi(i)}} A^{X_i}$. This applies the indicated power of
+$(1\,2)$ if $X_i=0$ and of $(3\,4)$ if $X_i=1$. These actions commute.
+The second exponent after all $k$ indices is $b$, and the first is
+$b\oplus\bigoplus_jY_j=b$. The matchings map the four paths bijectively
+across each stage. Following the index links visits all $k$ indices in
+order and uses all vertices, with two vertices per stage per index on
+each path.
+\end{proof}
 
-
-\section{What a prefix has to remember}\label{missing}
-Let $A$ contain the tape and both uniform relabellings. These give the
-positions of layer vertices, without specifying the internal bijections
-or $\pi$. The first $\lceil\theta s^2\rceil$ potential edges are early
-and all others are late. Write $W$ for the state on this prefix of the
-reference mask, extending transitions arbitrarily off the promise.
-Always initialize with the promised edge count of the queried graph
-($2s-1$ or $2s$), even on the reference prefix.
-The following auxiliary information goes to a decoder, which need not
-itself be a streaming algorithm.
-
-\begin{lemma}[Breaking the routes]\label{breaks}
-Call source $i$ hidden if each of its four routes has an early edge
-among steps $1,3,\ldots,2h-1$. Write $G$ for the set of hidden sources.
-Then for every $i$,
+\sub{Closing and opening the paths}
+Put $\Delta=s_0-(4dk+2)$, a nonnegative even integer. Join the
+following endpoints by internally disjoint paths through fresh
+vertices. Lengths here count edges.
 \[
- \Pr[i\notin G]\le 4(1-\theta)^h+\frac{8\binom h2}{s}.
+\begin{array}{c|rrrr}
+\text{ends}&L_1,L_3&R_2,R_4&R_1,L_4&R_3,L_2\\ \hline
+\text{length}&2+\Delta&2&3+\Delta&1
+\end{array}
+\]
+The new paths respect the bipartition and use $2+\Delta$ new vertices
+on each side. For $b=0$ one traverses the four original paths in
+order $1,3,2,4$ before returning. For $b=1$ the paths starting at
+$L_1,L_3$ form a cycle with $4dk+2+\Delta=s_0$ vertices, and so
+do the other two. For the path promise delete $R_3L_2$. If $s$ is
+odd, attach a two-edge tail at $L_2$ using one fresh vertex of each
+side. This gives precisely the sizes in Section~1.
+
+Finally relabel the two sides independently and uniformly. Conditional
+on either value of $b$, all graphs of that shape have the same
+probability by transitivity. The target sign has mean
+$\Pr[Y=0]=2^{1-k}$, since for every other $Y$ it is fair over $X$.
+For a sign answer $D\in\{-1,1\}$, write
+\[
+ c_*=\left|\E[D(-1)^b]\right|
+\]
+under this construction. Its success probability on $\mathcal D_s$
+is at most $1/2+(c_*+2^{1-k})/2$, by changing the two mixture weights.
+For a worst-case guarantee on every graph the signed correlation
+under the construction is already at least $\gamma=1-2\eps$ after
+averaging over order and algorithm coins.
+
+\section{What a short message leaves hidden}\label{post}
+Fix the algorithm coins. Use $W$ for the one-way message or the state
+at a cut. We describe the argument for masks and give the precise
+slot interpretation for insertions in Section~\ref{insert}.
+Let $U$ collect the two relabellings and any public order randomness
+drawn independently of $\pi,X,Y$ and the switch strings.
+This information is available to the analyst.
+
+\sub{Selection rule}
+For $j=\pi(i)$ there are four \emph{permutation edges} of the pair
+$(i,j)$, two forward and two backward. Call a switch late if all four
+of its possible addresses are late. Call $i$ good when its four
+permutation edges are early and each of the four chains for $X_i$
+and the one chain for $Y_j$ has a late switch.
+Let $B_0=B_0(U)\subseteq[k]$ have size at most $r$, and choose
+an odd $m\le r$. Using only $U$ and $\pi$, either declare failure or
+select $m$ good indices $I\subseteq B_0$. Denote the failure
+probability by $\delta$. We always use the first eligible indices in
+numerical order. No independence between $I$ and $\pi$ is assumed.
+
+\begin{lemma}[Observation at the cut]\label{info}
+Let $Z$ be a failure symbol on failure. On success put $J=\pi(I)$ and let $Z$ consist of $U,I$, the restriction of
+$\pi$ to $[k]\setminus I$, the message $W$, and all switch controls
+except the first late control in each of the $5m$ selected chains.
+Conditional on any successful observation, the hidden restriction
+$\sigma=\pi|_I:I\to J$ is independent of $(X_I,Y_J)$.
+The vector $X_I$ is uniform and independent of $Y_J$, which is uniform
+subject to one specified parity. The answer $D$ is a function of
+$Z,X_I,Y_J$.
+\end{lemma}
+\begin{proof}
+The unused images of the disclosed restriction give $J$. Thus $U,I,J$
+specify the omitted locations without any pairing of $I$ and $J$.
+The full chains give all bits outside these sets, fixing the required
+parity of $Y_J$. For any control string of prescribed parity, deleting
+one specified coordinate leaves independent fair bits. This assertion
+holds jointly for all selected strings because they were sampled
+independently given their controlling bits. In particular the four
+strings controlled by one $X_i$ reveal nothing about that bit.
+
+For fixed $\pi$ and the disclosed controls, the entire early input is
+unchanged by varying the hidden bits. Only the omitted switches need
+adjustment, and every possible address of each is late. Hence $W$ does
+not change the conditional bit law, which is the same for every
+compatible $\sigma$. To reconstruct Bob's input from the observation
+and the hidden bits, fill in each omitted control by parity. The
+undisclosed permutation edges are all early. Therefore in the late
+mask one marks just the known present edges and puts zeros everywhere
+else. In particular no list of absent edges depending on $\sigma$ is
+needed. This reconstructs $D$.
+\end{proof}
+
+\begin{lemma}[Posterior count]\label{count}
+Suppose that for each fixed $U$ there are at most $2^S$ possible values of $W$. Then for $m\ge3$ and each integer $0\le h\le m$,
+\begin{equation}\label{bound}
+ c_*\le \delta+\left(2^{-\lceil(h+1)/2\rceil}
+       +2^S\binom rm\frac{V_m(h)}{m!}\right)^{1/2},
+ \qquad V_m(h)=\sum_{j=0}^h\binom mj j!\le 2m^h
+\end{equation}
+The estimate remains valid after averaging over coins
+whenever the same bounds on the right hold for each tape.
+\end{lemma}
+\begin{proof}
+On success, draw $\sigma'$ independently from the conditional law of
+$\sigma$ given $Z$. This decoder uses only $Z$. It never conditions
+on a correct prediction or on the extra variables fixed below for
+counting. The contribution to $b$ outside $I$ is known. With
+$P_\sigma y=(y_{\sigma(i)})_{i\in I}$ define
+\[
+ f_Z(x,y)=\E_{\sigma\mid Z}(-1)^{x^\top P_\sigma y}.
+\]
+By Lemma~\ref{info}, the absolute correlation contributed on success
+is at most $\E[\ind_{\rm success}|f_Z(X_I,Y_J)|]$. The failure part
+costs at most $\delta$ before any conditioning. Cauchy--Schwarz gives
+\[
+ (c_*-\delta)_+^2\le
+ \E[\ind_{\rm success} f_Z(X_I,Y_J)^2]
+ =\E[\ind_{\rm success} 2^{-\rk(P_\sigma+P_{\sigma'})}].
+\]
+Here rank is over $\mathbb F_2$. To see the equality, expand the square
+with the two independent posterior draws. Averaging over $X_I$ gives
+the indicator that $Y_J$ lies in the kernel of the sum. This kernel
+contains the all-ones vector, whose parity is odd since $m$ is odd.
+Translation by it pairs the two parity classes in the kernel. Either
+slice thus gives probability exactly $2^{-\rk}$.
+
+A kernel vector is constant on each cycle of the relative permutation.
+Each nontrivial cycle of length $j$ contributes $j-1\ge j/2$ to rank.
+If the two maps disagree on more than $h$ positions, this gives the
+first term inside the square root of~\eqref{bound}.
+
+For closer pairs, fix $U$, all bits and all original switch strings.
+These variables are independent of $\pi$, so the $k!$ choices of
+$\pi$ still have equal weight in this count. There are at most
+\[
+ \binom rm\,\frac{k!}{m!}\,2^S
+\]
+descriptions $(I,\pi|_{[k]\setminus I},W)$. With the fixed data a
+description determines $Z$, hence the decoder's original distribution
+on guesses. For each fixed guess, at most $V_m(h)$ bijections are
+within distance $h$, by choosing the exceptional positions and
+permuting their images. The same upper bound on the sum of success
+probabilities holds after averaging over that guess. Divide by $k!$
+and then remove the conditioning. Finally $\binom mj j!\le m^j$,
+giving the geometric sum bound.
+\end{proof}
+
+\sub{Two ways to use the count}
+Suppose $k,r=O(s)$, $m/s\to\beta>0$ and
+$\delta\le\exp(-\Omega(s))$. For any fixed $0<c<\beta$, choose
+$0<\xi<1-c/\beta$ and $h=\lfloor\xi m\rfloor$. Using
+$m!\ge(m/e)^m$ and $\binom rm\le2^r$, the logarithm of the second
+term under the root for $S\le c\,s\log s$ is at most
+\[
+ [c-(1-\xi)\beta+o(1)]s\log s .
+\]
+The first term is exponentially small in $s$. Together with the
+mixture correction this proves the stated advantage bound whenever
+the selection estimates hold.
+
+For explicit finite bounds at worst-case error $1/3$, take $h=8$,
+$m\ge9$ and $\delta\le1/8$. Since
+$(1/3-1/8)^2-1/32>1/128$, averaging~\eqref{bound} and rearranging gives
+\begin{equation}\label{finite}
+ S\ge \log(m!)-\log\binom rm-8\log m-8 .
+\end{equation}
+Here the worst-case guarantee supplies $1/3$ for the average signed
+correlation, without a change of mixture weights.
+
+\section{An arbitrary partition of the mask}\label{mask}
+Let $\theta$ be the fraction of early addresses. Fix $\pi$ for the
+label estimates. Each test of goodness uses $a=4+10t$ vertex roles
+per side, four for the permutation edges and two per switch in
+$5t$ switches. These roles are all distinct, including between
+different tests. Write $G$ for the number of good indices and
+$p$ for the common probability that one is good.
+
+\begin{lemma}[Enough hidden switches]\label{selection}
+For $s>2a$, set
+\[
+ w=\left(\left(1-\theta-\frac{2a}s\right)_+^4
+                    -\frac{2}{s-a}\right)_+ .
+\]
+Then
+\[
+ p\ge(\theta^4-12/s)_+\big(1-(1-w)^t\big)^5,\qquad
+ \Pr[G\le kp-z]\le\exp(-z^2/(4s))\quad(z>0).
 \]
 \end{lemma}
 \begin{proof}
-Fix the tape, permutation and internal bijections. Within one route
-the $h$ edges in question have distinct endpoints on each side.
-After relabelling their law is that of $h$ independent uniform potential
-edges conditioned on this distinctness. The probability that distinctness
-fails before conditioning is at most $2\binom h2/s$, which bounds the
-change in any event probability. Before conditioning the chance of
-missing the prefix is at most $(1-\theta)^h$. Apply a union bound across
-the four routes. No independence between the four events is needed.
+Sampling the endpoints of the four permutation edges with replacement
+makes the early events independent. The probability of a repeated
+label on either side is at most $2\binom42/s$. Conditioning on no
+repeats changes an event probability by at most that collision
+probability.
+
+Now expose the five chains in order, one switch at a time. Whatever
+the earlier labels, removing at most $a$ labels on each side removes
+at most $2as$ late addresses. The late density remaining is at least
+$(1-\theta-2a/s)_+$. In any bipartite mask of late density $q$, two
+independent left and two independent right samples with replacement
+form a wholly late rectangle with probability at least $q^4$.
+Indeed, for right samples $v,v'$ let $g(v,v')$ be the fraction of
+common late neighbours. The probability is $\E g^2\ge(\E g)^2$,
+and $\E g$ is the mean squared late degree fraction on the left,
+at least $q^2$. Excluding the two possible within-side collisions
+costs at most $2/(s-a)$. Thus every next switch succeeds with
+conditional probability at least $w$. Iterating conditional bounds
+within and then across the chains proves the estimate for $p$.
+
+Reveal the two random labellings one position at a time. Two possible
+next labels are coupled by transposing them in the completion. At most
+two tests change, so the conditional means of $G$ have range at most
+two at each step. For the martingale of conditional means,
+Hoeffding's lemma bounds the conditional exponential moment of each
+centred increment at parameter $-\lambda$ by $\exp(\lambda^2/2)$.
+Iterating for $2s$ positions and minimizing
+$\exp(s\lambda^2-\lambda z)$ proves the tail bound.
 \end{proof}
 
-\sub{A description of the late edges}
-Let $\mathcal L$ consist of the following lists. For $i\notin G$, list
-the four entire routes in source order, including their terminal index.
-For $i\in G$, cut each route at its first early odd step. List all pieces
-before the deleted edges by source, and all pieces after them by terminal,
-in separate arrays for each copy. Include the layer of every cut at
-both ends. The lists specify $G$ and all late matching edges, since
-every omitted edge is early. They involve no terminal bits. The source
-and terminal arrays can be correlated, for instance through the lengths
-of pieces. We will bound their information cost explicitly.
+\begin{proof}[Proof of Theorem~\ref{cut}]
+Set $B_0=[k]$, $r=k$ and $k=\lfloor(s-2)/(4d)\rfloor$.
+For $\theta\in[\alpha,1-\alpha]$, even $t=1$ gives a positive
+lower bound on $p$ depending only on $\alpha$ for all sufficiently
+large $s$. Choose $m$ as the largest odd integer at most half that
+lower bound times $k$. Fail if $G<m$. Lemma~\ref{selection} gives
+$\delta\le\exp(-\Omega_\alpha(s))$, uniformly in $\pi$.
+Apply Section~\ref{post}.
 
-Let $T$ contain the terminal indices for which all four addresses
-depending on $B_j$ are late. These are the two possible edges from
-each of the two joining vertices to the $Q$ terminals. This set is
-determined by $A$. Put
+For $\lfloor3s^2/5\rfloor$ early addresses take $t=128$, $a=1284$,
+$d=386$ and $m$ the largest odd integer at most $k/12$. For
+$s\ge3\,000\,000$, the preceding bound gives
 \[
- Z=(A,\mathcal L,W,(B_j)_{j\notin T}),\qquad
- p_i=\max_j\Pr[\pi(i)=j\mid Z].
+ \theta^4-12/s>.129,\qquad w>.0253,\qquad
+ p>.129(1-.9747^{128})^5>.106 .
 \]
-\begin{lemma}[Predicting a missing image]\label{pred}
-If $8\binom h2/s+9/s^2\le\gamma/8$, then
-\[
-             \sum_{i=1}^{k-1}\E[\ind_{\{i\in G\}}p_i]
-                    \ge k(\gamma/12)^2 .
-\]
+Again the failure probability is exponentially small and
+$m/s\to1/(12\cdot1544)$. This proves the explicit rate and the mask
+part of Theorem~\ref{gmain}.
+\end{proof}
+
+\subsection{A finite estimate without an exponential tail prefactor}
+The preceding bounded-difference estimate loses too much at moderate
+sizes. A variance calculation exploits sampling disjoint groups of labels.
+It is used only for the next finite bound.
+
+\begin{lemma}\label{var}
+For $k\ge2$ and $ka\le s$, one has
+$\Var G\le kp(1-p)k/(k-1)$.
 \end{lemma}
 \begin{proof}
-Given $Z$ and the bits in $T$, a decoder can try any query $i<k$.
-Set its score $Y_i=0$ if any of the five changed addresses is early.
-Otherwise the reference state is valid for the queried prefix, and the
-lists, bits and relabellings suffice to simulate the queried suffix.
-Use the scores $+1,-1$ from Section~\ref{routing}. Put $\xi_j=2B_j-1$.
-
-Each queried input is independent of the tape. The expected correlation
-of the actual algorithm with $\xi_{\pi(i)}$ is at least $\gamma$.
-For a fixed structural edge the probability of being early is at most
-$\theta+1/s^2$ by uniform relabelling. Setting a score to zero or
-discarding a sample costs at most one in correlation on that event.
-Thus for each $i<k$,
-\begin{align*}
- \E[\ind_{\{i\in G\}}\ind_{\{\pi(i)\in T\}}Y_i\xi_{\pi(i)}]
- &\ge\gamma-9(\theta+1/s^2)-4(1-\theta)^h-8\binom h2/s\\
- &\ge 3\gamma/16 .
-\end{align*}
-The nine addresses consist of five for the query and four for the
-terminal. The relabelling bound applies after fixing the abstract graph,
-including the terminal index.
-
-Given $Z$, the remaining signs are independent fair signs and independent
-of $\pi$. In fact even after fixing $\pi$ and the internal bijections,
-the reference prefix uses none of these signs. With
-$q_j=\Pr[\pi(i)=j\mid Z]$, the conditional expectation without the
-$G$ indicator is
+Let $K$ average over uniform disjoint $a$-subsets of $[s]$. This
+operator is symmetric. For $|J|=j\le a$ put
+$f_J(A)=\ind_{\{J\subseteq A\}}$. With $(x)_j=x(x-1)\cdots(x-j+1)$,
 \[
- \E\left[Y_i\sum_{j\in T}q_j\xi_j\,\middle|\,Z\right]
- \le\sqrt{\sum_{j\in T}q_j^2}\le\sqrt{p_i}.
+ K f_J(A)=\frac{(a)_j}{(s-a)_j}\ind_{\{J\cap A=\varnothing\}}
+ =\frac{(a)_j}{(s-a)_j}\sum_{D\subseteq J}(-1)^{|D|} f_D(A).
 \]
-Here $Y_i$ is a function of $Z$ and the remaining signs. The event $i\in G$
-is known from the lists. Summing and using Cauchy--Schwarz gives the
-claim since $(k-1)3\gamma/16\ge k\gamma/12$.
+On the span of the functions up to degree $j$, modulo the preceding
+span, this is multiplication by $(-1)^j(a)_j/(s-a)_j$. These spaces
+exhaust all functions at $j=a$, since then we have point indicators.
+Consequently on the orthogonal complement of constants the largest
+eigenvalue of $K\otimes K$ is at most $(a/(s-a))^2$. Indeed the
+degree-one eigenvalue of $K$ is negative, and each degree-$j$ magnitude
+is at most $(a/(s-a))^j$.
+
+For one index let $f$ be its probability of goodness given its two
+unordered sets of labels, averaging the internal orders. All indices
+use the same function after naming the roles in the same order.
+For two indices these internal orders are independent given their
+sets, and the second pair of sets is sampled disjointly on each side.
+Their covariance therefore equals
+$\langle f-p,(K\otimes K)(f-p)\rangle$ under uniform measure.
+It is at most $p(1-p)/(k-1)^2$, by conditional variance and
+$a/(s-a)\le1/(k-1)$. Summing diagonal and off-diagonal terms proves
+the claim. The conditional mean is the same for every $\pi$.
 \end{proof}
 
-\sub{Charging only correctly predicted images}
-A split position can carry information about the very permutation we
-hope to hide. The following count pays for those positions explicitly.
-
-\begin{lemma}[Description cost]\label{coding}
-Let $F$ consist of the hidden $i<k$ for which a most probable image
-given $Z$ equals the true $\pi(i)$, breaking ties by the smallest index.
-Put $\beta=\E |F|/k$. With $e$ the base of natural logarithms,
+\begin{prop}[Finite mask bound]\label{finitecut}
+At error at most $1/3$ and $s\ge3\,000\,000$, in the mask model
 \[
- S\ge \beta k\log\!\left(\frac{\beta^2 k}{e^2 h^8}\right).
+ S\ge .082\,k\log(k/1700),\qquad k=\lfloor(s-2)/1544\rfloor .
 \]
-\end{lemma}
+\end{prop}
 \begin{proof}
-Condition only on $A$ and the bits outside $T$. There are
-$N=4(2h-1)$ independent uniform internal bijections. Together with
-$\pi$ they have entropy $(N+1)\log(k!)$. We describe them losslessly
-by the following data.
-\begin{enumerate}
-\item Send $W$ and the set $F$. The entropy is at most $S+kH_2(\beta)$
-since $H(F\mid A,(B_j)_{j\notin T})\le H(F)\le kH_2(\beta)$ by
-subadditivity and concavity of binary entropy.
-\item Given $F$ of size $r$, send $\pi$ on its complement in $[k]$.
-There are $k!/r!$ possibilities, and the set of remaining terminals is
-now known. For each copy send the cut depths on $F$ in source order
-and again in remaining-terminal order. There are at most $h^{8r}$
-possibilities in total since a cut is at an odd step.
-\item For each internal layer in each copy send one bijection of slots
-to vertices. Sources outside $F$ name their slots throughout. For
-sources in $F$, a slot strictly before the cut step is named by source
-and one at or after the cut step by terminal. The depth arrays determine
-these two sets of names without specifying the missing pairs. Their
-combined size is $r$ at every layer, since the two arrays have the
-same multiset of cut depths. Use different tags for the two types of
-names. There are exactly $k$ slots, hence at most $k!$ choices per layer.
-\end{enumerate}
-These data recover $\mathcal L$. Outside $F$ the decoder knows entire
-routes and can apply the original rule for listing or splitting them.
-Inside $F$ it knows each of the two pieces up to the cut, which is all
-the rule requires. It can now form $Z$ and compute the fixed predictors.
-They recover the missing images by the definition of $F$. Joining the
-pieces recovers every internal bijection. This reconstruction does not
-use the unreported signs.
-
-The chain rule and the support sizes above imply
+Use the explicit cut above. Then $k\ge1900$ and $.082k\le m\le k/12$.
+By Lemma~\ref{var} and Chebyshev,
 \[
- S\ge \E\log(|F|!)-kH_2(\beta)-8\beta k\log h .
+ \delta\le\frac{p}{(k-1)(p-1/12)^2}
+ \le\frac{.106}{1899(.106-1/12)^2}<1/8 ,
 \]
-Use $\log(r!)\ge r\log(r/e)$, convexity of $r\log r$ with $0\log0=0$,
-and $H_2(\beta)\le\beta\log(e/\beta)$.
+where the fraction decreases with $p>1/12$. Using
+$\binom km\le(ek/m)^m$ in~\eqref{finite} gives
+$S\ge m\log(m^2/(8k))-8\log m-8$ since $e^2<8$.
+For $m\ge150$, $8\log m+8\le m/2$ by monotonicity of the difference.
+Use $8\sqrt2/(.082)^2<1700$ to conclude.
 \end{proof}
 
-\begin{proof}[Conclusion of Theorem~\ref{gmain}]
-By Lemma~\ref{pred}, $\beta\ge\beta_0=(\gamma/12)^2$ since membership
-in $G$ is known from $Z$. Lemma~\ref{coding} yields
+\section{A shorter construction for shuffled edges}\label{insert}
+In a stream of present edges, a switch uses only two arrivals.
+This allows a direct improvement over simulating insertions on a
+uniformly shuffled mask.
+
+\begin{prop}[Finite random insertion bound]\label{finiteinsert}
+Use $L=\lfloor(s-2)/94000\rfloor$. For $L\ge1$ and worst-case
+error at most $1/3$ the random insertion model requires
 \[
- S\ge\beta_0 k\left[\log\!\left(\frac{\beta_0^2 k}{e^2h^8}\right)\right]_+,
- \qquad [x]_+=\max\{x,0\}.
+ S\ge 4L+18L\log L .
 \]
-For fixed error $h$ is constant and $k=\Theta_\eps(s)$. This proves
-the mask lower bound and the reduction in Section~1 completes the proof.
+\end{prop}
+\begin{proof}
+Use $t=15$, $d=47$ and $k=500L$, so $4dk+2=94000L+2$.
+Give every present edge a slot. These are names for arrivals, fixed
+before choosing the permutation or bits. Each forward and backward
+permutation edge has a slot keyed by its original $i$, lane and
+direction, including the edge returning from $\pi(i)$ to $i$.
+Each switch has two slots keyed by its two left vertices. All remaining
+edges have fixed slots.
+
+Independently mark each slot early with probability $3/5$. Shuffle the
+early and late slots separately and concatenate. Conditional on the
+entire graph construction this is a uniform edge permutation, by
+symmetry of slot names. The marks and shuffles enter $U$.
+The state is taken between the two groups. A switch is now late
+when both of its slots are late. Changing its control then changes no
+early arrival. Lemma~\ref{info} applies because the late stream can
+be written in slot order. All hidden permutation slots are early, all
+other permutation slots are known, and the switch slots are identified
+by their own vertices. The prefix length is known from $U$, so states at its end can be numbered at that position alone. A late $Y$ switch uses its index
+$j$ alone. The argument does not require the algorithm to see any slot
+names or marks.
+
+\sub{Reducing the cost of specifying the selected indices}
+Let $y=1-(21/25)^{15}$ be the probability that one chain has a late
+switch. Call $i$ a candidate when its four permutation slots are
+early and its four $X$ chains each contain a late switch. The tests
+use disjoint slots and are independent with probability
+$x=(3/5)^4 y^4$. The candidate list is determined by $U$ alone,
+thanks to the keying of the backward edges. Take $B_0$ to be the first
+$r=34L$ candidates, declaring failure if there are too few.
+The chains at $\pi(B_0)$ use fresh $Y$ slots. Conditional on $\pi$
+and all candidate tests, their successes are independent with
+probability $y$. Choose the first $m$ good indices in $B_0$, with
+$m$ the largest odd integer at most $27L$, or fail.
+
+\sub{Failure probability}
+For $Z_0\sim{\rm Bin}(nL,p)$ and $0<z<1$, the event $Z_0<cL$ for
+integer $cL$ implies $z^{Z_0}\ge z^{cL-1}$. Thus
+\[
+ \Pr[Z_0<cL]\le z\left(\frac{(1-p+pz)^n}{z^c}\right)^L.
+\]
+Substituting the two rows below gives the indicated rational bounds.
+\[
+\begin{array}{c|rrrr|c}
+ & n & p & c & z & (1-p+pz)^n/z^c\\ \hline
+ \text{candidates} &500&x&34&.7&<.09\\
+ \text{good among candidates} &34&y&27&.4&<.06
+\end{array}
+\]
+It follows that $\delta\le .7(.09)^L+.4(.06)^L<1/8$.
+
+\sub{Space}
+Equation~\eqref{finite}, $26L\le m\le27L$ and $\binom rm\le2^r$ give
+\[
+ S\ge26L\log(26L/e)-34L-8\log(27L)-8 .
+\]
+Use $26\log(26/e)-34-8\log27-8>4$ and $\log L\ge0$ to obtain
+the displayed bound.
 \end{proof}
 
-\sub{Scale of the bound}
-The leading coefficient in this estimate for $s\log s$ is
-$\beta_0/(8(h+1))$. At error $1/3$ we have $h=220$ and $440$ edges per
-route. The finite estimate still becomes positive only at a large
-threshold. The reduction in depth comes from charging two descriptions
-of the cut positions. Requiring the four routes to break at the same
-step would give only $\theta^4$ per opportunity under independent
-sampling, compared with $\theta$ for a single route.
+The same selection has exponentially small failure probability and
+$m/s\to27/94000$. Section~\ref{post} now gives the insertion rate in
+Theorem~\ref{gmain}. The two numerical starting sizes are sufficient
+for the stated inequalities. Neither is a threshold for the underlying
+decision problem. To give their scale, the unrounded right side of
+\eqref{finite} is between 24 and 25 bits at $s=94\,002$ for insertions
+($r=34,m=27$) and between 90 and 91 bits at $s=3\,000\,000$ for masks
+($r=1943,m=161$). These values follow by comparing
+$m!/(256\binom rm m^8)$ with the adjacent powers of two.
 
 \section{Two circuits of growing ranks}
 Write $C_m$ for a circuit of size $m$. A representation of it is unique
@@ -402,6 +656,9 @@ $s$-by-$s$ subgraph and attach all extra vertices as leaves to a
 fixed vertex of the opposite side. In both cases $|F|=m+n-1$, and
 all extra bits are public. Deleting these positions from any mask
 order leaves an input-independent order on the smaller graph.
+With the tape and position fixed, transitions on each intervening run
+of public bits can be composed into the adjacent transition. Even very
+unequal sides therefore incur no extra position counter.
 
 For the upper bound, read one star of the larger side at a time. Store
 the partition of the smaller side into components, the first neighbor
@@ -413,19 +670,24 @@ vertex of the smaller side gives the stated space.
 \end{proof}
 
 \section*{Scope and verification}
-The argument concerns one pass in the two specified models. It makes
-no claim about adaptive inspection of a membership mask. The companion
-tensor manuscript treats bounded local ranks. Neither proof uses the
-other as a premise. The construction here revises the graph appendix of
-an earlier combined manuscript. Finite tests cover the routing and reconstruction
-on small instances. The general bounds are proved in the text.
+The results concern one pass and input-independent order. Adaptive
+mask queries and multiple passes remain open here. The companion
+tensor manuscript treats bounded local ranks. An earlier combined
+manuscript contained a graph appendix. The proof here is self-contained
+and replaces the earlier routing and prediction argument. It uses
+neither the tensor lower bound nor an unproved communication conjecture.
+
+Finite checks cover path lengths, recovery of the late input, the
+posterior calculation on small examples, the sampling estimates, the
+numerical bounds and the cographic application. The asymptotic results
+rely on the proofs above.
 
 \section*{AI methodology}
-ChatGPT and Codex assisted in developing the constructions and proofs,
-checking prior work, drafting and revising the text, and writing and
-running finite checks. Separate model runs examined earlier arguments.
-The author is responsible for the manuscript. No formal verification
-or external peer review is claimed.
+ChatGPT and Codex assisted with the constructions, proofs, literature
+searches, drafting, revision and finite checks. Other model runs
+reviewed intermediate arguments and suggested changes. The author is
+responsible for the manuscript. No formal verification or external
+peer review is claimed.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -475,6 +737,15 @@ The streaming complexity of cycle counting, sorting by reversals, and other prob
 \emph{SODA} (2011), 11--25. \doi{10.1137/1.9781611973082.2}.
 \bibitem{fu}
 H. Fu, Y. Ma and S. Wang. Represented tensor products of binary matroids. \ax{2609.29227}, 2026.
+
+\bibitem{rrv}
+J. Radhakrishnan, C. Reddy and R. Venkat.
+Optimal two-round communication lower bound for graph connectivity via pointer chasing.
+\emph{ITCS} (2026), article 110. \doi{10.4230/LIPIcs.ITCS.2026.110}.
+
+\bibitem{zhang}
+Z. Zhang. Settling nondeterministic communication complexity of graph connectivity.
+\ax{2610.32346v1}, 2026.
 
 \end{thebibliography}
 \end{document}

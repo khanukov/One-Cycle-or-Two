@@ -1,0 +1,2 @@
+h=1: 7776 cases, 2592 Z classes, beta=7/18, F sizes: [(0, 1296), (1, 3888), (2, 2592)]
+h=2: 24576 cases, 18432 Z classes, beta=1/2, F sizes: [(1, 12288), (2, 12288)]
