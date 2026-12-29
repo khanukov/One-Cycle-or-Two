@@ -24,13 +24,21 @@ def apply(p, bits):
 def parity_test(m):
     # By relabelling we can take one permutation to be the identity.
     count = 0
+    hist = Counter()
     for p in permutations(range(m)):
         rank = m - cycles(p)
+        hist[rank] += 1
         assert 2*rank >= sum(i != j for i, j in enumerate(p))
         fixed = Counter(y.bit_count() % 2 for y in range(2**m) if apply(p, y) == y)
         for b in (0, 1):
             assert fixed[b] * 2**rank == 2**(m-1)
         count += 1
+    coeff = [1]
+    for j in range(1, m):
+        coeff.append(0)
+        for i in range(j, 0, -1):
+            coeff[i] += j*coeff[i-1]
+    assert [hist[i] for i in range(m)] == coeff
     print("Odd residual size", m, "permutations on both slices:", count)
 
 

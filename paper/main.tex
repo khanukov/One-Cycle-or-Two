@@ -51,7 +51,7 @@
   \setlength{\parsep}{6pt}\setlength{\itemindent}{0pt}}
 \item[] {\sffamily\bfseries\large\color{accent}Abstract}\par
 % BEGIN ABSTRACT
-For every fixed positive number of passes, deciding connectivity of an undirected graph on $N$ vertices from uniformly shuffled edge insertions requires $\Theta(N\log N)$ bits at any fixed worst-case error below $1/2$. This holds both for replaying one order and for independent shuffles. Already on a known bipartition with $s$ vertices per side, $s$ even, the algorithm must distinguish one cycle of length $2s$ from two cycles of length $s$. The same lower bound holds for a Hamilton path versus a path and a disjoint cycle.
+For every fixed positive number of passes, deciding connectivity of an undirected graph on $N$ vertices from uniformly shuffled edge insertions requires $\Theta(N\log N)$ bits at any fixed worst-case error below $1/2$. This holds both for replaying one order and for independent shuffles. Even distinguishing one cycle of length $2s$ from two cycles of length $s$ requires this much space on a known bipartition with $s$ vertices per side, $s$ even. The same lower bound holds for a Hamilton path versus a path and a disjoint cycle.
 
 Replaying one shuffle for $p=o(\sqrt{s/\log s})$ passes costs $\Omega((s/p^2)\log(s/(p^2\log s)))$ bits. Below a sufficiently small multiple of this space, success on a fair mixture of uniformly labelled graphs is at most $1/2+\exp(-\Omega(s/p))$. We also give bounds for growing numbers of independent shuffles and for arbitrary input-independent orders of membership queries with bounded multiplicity. Both give superlinear space bounds for $\lfloor c\log\log s\rfloor$ reads with $0<c<1$.
 
@@ -109,8 +109,8 @@ More precisely, for sufficiently large $s$, success on $\mathcal D_s$ is at most
 $1/2+\exp(-\Omega(s))$ if $S\le c\,s\log s$ for any fixed
 \[
  0<c<\begin{cases}
- 1/18528 & \text{for masks},\\
- 27/94000 & \text{for random insertions}.
+ 1/11600 & \text{for masks},\\
+ 1/2030 & \text{for random insertions}.
  \end{cases}
 \]
 The constants in the exponent may depend on $c$.
@@ -122,8 +122,9 @@ each with density at least a fixed $0<\alpha\le1/2$. Alice sees the early
 bits and Bob the late bits. For sufficiently large $s$ and some $c_\alpha>0$, any randomized
 one-way protocol with at most $2^{c_\alpha s\log s}$ possible messages to Bob has
 success at most $1/2+\exp(-\Omega_\alpha(s))$ on $\mathcal D_s$.
-For $\lfloor 3s^2/5\rfloor$ early addresses one may use any fixed
-$c<1/18528$, with the exponent allowed to depend on $c$.
+For $\lfloor s^2/2\rfloor$ or $\lfloor 3s^2/5\rfloor$ early addresses
+one may respectively use any fixed $0<c<1/11600$ or $0<c<1/14400$,
+with the exponent allowed to depend on $c$.
 \end{theorem}
 
 \sub{Consequences}
@@ -226,16 +227,39 @@ memory dimension in the quantum case. The upper bound maintains
 component labels and can ignore all but the first pass.
 \end{proof}
 
-\sub{Guide to the proofs}
-Sections~\ref{graph}--\ref{insert} prove the one-pass bounds with
-explicit constants. Section~\ref{circuitssec} applies them to two
-circuits. For repeated reads, Section~\ref{secip} gives a correlation
-bound for iterated permutations. Section~\ref{routing} uses it with
-a longer version of the four paths. The main issue there is to
-change the permutation edges while preserving the stream law.
-Section~\ref{quantum} returns to the one-pass count and proves the
-quantum and cycle-length extensions independently of the multipass
-argument.
+\subsection{Why additional passes are difficult}
+The one-pass proof in Sections~\ref{graph}--\ref{insert} hides a
+permutation in the prefix. On a second pass the algorithm has already
+seen the query. We therefore encode the permutation as a sequence of
+hidden bijections. Each crossing from one part of the stream to the
+other sends a memory state. Two features of this reduction matter.
+
+\sub{Preserving the shuffle}
+Imagine replacing an edge by a long path and cutting it where only
+Alice sees the edge. One would like to reconnect the loose ends
+by any permutation known to Alice. This may change which cuts the
+search would have found, or change the lengths of the two cycles.
+Section~\ref{routing} searches pairs of paths in staggered windows.
+It records the distance between the two cuts, then forgets their
+absolute positions. Among pieces with matching distances every
+reconnection preserves the local search decisions within each piece. Counting completions
+gives independent uniform bijections within the recorded classes.
+Individual records can bias the order. We recover the original
+distribution by averaging over the records, including failures.
+
+\sub{Bounding the advantage}
+The resulting communication problem asks for the inner product of
+two vectors after successive pairs of permutations. In
+Section~\ref{secip} we charge each round according to the conditional
+probability of its actual input. The product of these likelihood
+ratios has expectation at most the number of transcripts. Collision
+estimates for alternating rounds then control the advantage even
+after the public classes have been fixed.
+
+Section~\ref{circuitssec} gives a separate matroid application.
+Section~\ref{quantum} derives the one-pass quantum bound from the
+same counting argument as the classical one by replacing the two
+posterior draws with an input and a measurement outcome.
 
 \subsection{Relation to earlier bounds}
 \sub{Connectivity and stream order}
@@ -569,8 +593,8 @@ is at most $\E[\ind_{\rm success}|f_Z(X_I,Y_J)|]$. The failure part
 costs at most $\delta$ before any conditioning. Cauchy--Schwarz gives
 \[
  (c_*-\delta)_+^2\le
- \E[\ind_{\rm success} f_Z(X_I,Y_J)^2]
- =\E[\ind_{\rm success} 2^{-\rk(P_\sigma+P_{\sigma'})}].
+ (1-\delta)\E[\ind_{\rm success} f_Z(X_I,Y_J)^2]
+ =(1-\delta)\E[\ind_{\rm success} 2^{-\rk(P_\sigma+P_{\sigma'})}].
 \]
 Here rank is over $\mathbb F_2$. To see the equality, expand the square
 with the two independent posterior draws. Averaging over $X_I$ gives
@@ -582,7 +606,8 @@ slice thus gives probability exactly $2^{-\rk}$.
 A kernel vector is constant on each cycle of the relative permutation.
 Each nontrivial cycle of length $j$ contributes $j-1\ge j/2$ to rank.
 If the two maps disagree on more than $h$ positions, this gives the
-first term inside the square root of~\eqref{bound}.
+first term inside the square root of~\eqref{bound}, dropping the
+prefactor $1-\delta$ there.
 
 For closer pairs, fix $U$, all bits and all original switch strings.
 These variables are independent of $\pi$, so the $k!$ choices of
@@ -613,14 +638,60 @@ The first term is exponentially small in $s$. Together with the
 mixture correction this proves the stated advantage bound whenever
 the selection estimates hold.
 
-For explicit finite bounds at worst-case error $1/3$, take $h=8$,
-$m\ge9$ and $\delta\le1/8$. Since
-$(1/3-1/8)^2-1/32>1/128$, averaging~\eqref{bound} and rearranging gives
+For finite bounds we keep the success probability in Cauchy--Schwarz
+and count by rank directly. Suppose $m\ge9$, $\delta\le .09$ and
+the worst-case error is at most $1/3$. Then
 \begin{equation}\label{finite}
- S\ge \log(m!)-\log\binom rm-8\log m-8 .
+ S\ge \log(m!)-\log\binom rm-6\log m+1 .
 \end{equation}
-Here the worst-case guarantee supplies $1/3$ for the average signed
-correlation, without a change of mixture weights.
+To prove this, include the algorithm tape in the conditioning above
+and average before applying Cauchy--Schwarz. The signed correlation
+is at least $1/3$ under the construction. Relative permutations of
+rank $j$ (that is, $m$ minus their number of cycles) are counted by
+the coefficient of $z^j$ in $\prod_{i=0}^{m-1}(1+iz)$. Inserting
+the next point either starts a new cycle or places it after one of
+$i$ old points, in which case rank increases by one.
+
+For any fixed guess, the total weight $2^{-j}$ of its neighbors
+of rank at most three is thus at most
+\[
+ \sum_{j=0}^3 \frac{(m^2/4)^j}{j!}<m^6/320 .
+\]
+Indeed the degree-$j$ coefficient is at most
+$(\sum_{i=0}^{m-1}i)^j/j!$, and after division by $m^6$ the
+displayed sum is nonincreasing from $m=9$. All remaining pairs
+have weight at most $1/16$. Applying the same description count to
+the weighted neighbors gives
+\[
+ \frac1{150}<
+ (1/3-\delta)^2-\frac{(1-\delta)^2}{16}
+ \le (1-\delta)\,2^S\binom rm\frac{m^6}{320\,m!}.
+\]
+The middle expression decreases up to $\delta=.09$. Since $320/150>2$,
+this proves~\eqref{finite}.
+
+\sub{Choosing a rate}
+Fix $t$ and let $\theta\in(0,1)$ be the limiting early density.
+For $j=4$ in masks and $j=2$ in insertions define
+\[
+ b_j(\theta,t)=
+ \frac{\theta^4\big[1-(1-(1-\theta)^j)^t\big]^5}{4(3t+2)} .
+\]
+The numerator accounts for four early permutation edges and five
+chains with a late switch. A switch requires $j$ late addresses or
+arrivals. In the next two sections we show that any $0<c<b_j(\theta,t)$
+works for the exponential bound. The following choices separate
+asymptotic rates from the parameters used for finite examples.
+\[
+\begin{array}{l|ccc|c}
+ &j&\theta&t&\text{lower bound on }b_j(\theta,t)\\ \hline
+ \text{mask}&4&1/2&42&1/11600\\
+ \text{mask}&4&3/5&128&1/14400\\
+ \text{insertions}&2&2/3&23&1/2030\\
+ \text{insertions}&2&3/5&15&1/2130
+\end{array}
+\]
+All four inequalities follow by direct rational substitution.
 
 \section{An arbitrary partition of the mask}\label{mask}
 Let $\theta$ be the fraction of early addresses. Fix $\pi$ for the
@@ -682,16 +753,13 @@ lower bound times $k$. Fail if $G<m$. Lemma~\ref{selection} gives
 $\delta\le\exp(-\Omega_\alpha(s))$, uniformly in $\pi$.
 Apply Section~\ref{post}.
 
-For $\lfloor3s^2/5\rfloor$ early addresses take $t=128$, $a=1284$,
-$d=386$ and $m$ the largest odd integer at most $k/12$. For
-$s\ge3\,000\,000$, the preceding bound gives
-\[
- \theta^4-12/s>.129,\qquad w>.0253,\qquad
- p>.129(1-.9747^{128})^5>.106 .
-\]
-Again the failure probability is exponentially small and
-$m/s\to1/(12\cdot1544)$. This proves the explicit rate and the mask
-part of Theorem~\ref{gmain}.
+More precisely, for early density tending to $\theta$ and fixed $t$,
+Lemma~\ref{selection} gives $\liminf kp/s\ge b_4(\theta,t)$.
+Choose $c<\beta<b_4(\theta,t)$ and take the largest odd
+$m\le\beta s$. The mean exceeds $m$ by a positive multiple of $s$,
+so the same argument proves both explicit rates in Theorem~\ref{cut}.
+Cutting any mask order halfway and using the first row proves the
+mask rate in Theorem~\ref{gmain}.
 \end{proof}
 
 \subsection{A finite estimate without an exponential tail prefactor}
@@ -732,23 +800,33 @@ the claim. The conditional mean is the same for every $\pi$.
 \end{proof}
 
 \begin{prop}[Finite mask bound]\label{finitecut}
-At error at most $1/3$ and $s\ge3\,000\,000$, in the mask model
+At worst-case error at most $1/3$ and $s\ge3\,000\,000$, in the mask model
 \[
- S\ge .082\,k\log(k/1700),\qquad k=\lfloor(s-2)/1544\rfloor .
+ S\ge .082\,k\log(k/1400),\qquad k=\lfloor(s-2)/1544\rfloor .
 \]
 \end{prop}
 \begin{proof}
-Use the explicit cut above. Then $k\ge1900$ and $.082k\le m\le k/12$.
-By Lemma~\ref{var} and Chebyshev,
+Use $\lfloor3s^2/5\rfloor$ early addresses, $t=128$, $a=1284$,
+$d=386$, $B_0=[k]$, $r=k$ and $m$ the largest odd integer at most
+$k/12$. We have $k\ge1900$, $.082k\le m\le k/12$, and
+Lemma~\ref{selection} gives
 \[
- \delta\le\frac{p}{(k-1)(p-1/12)^2}
- \le\frac{.106}{1899(.106-1/12)^2}<1/8 ,
+ \theta^4-12/s>.129,\qquad w>.0253,\qquad
+ p>.129(1-.9747^{128})^5>.106 .
 \]
-where the fraction decreases with $p>1/12$. Using
-$\binom km\le(ek/m)^m$ in~\eqref{finite} gives
-$S\ge m\log(m^2/(8k))-8\log m-8$ since $e^2<8$.
-For $m\ge150$, $8\log m+8\le m/2$ by monotonicity of the difference.
-Use $8\sqrt2/(.082)^2<1700$ to conclude.
+By Lemma~\ref{var} and the one-sided Chebyshev inequality,
+\[
+ \delta\le\frac{p(1-p)}{p(1-p)+(k-1)(p-1/12)^2}
+ \le\frac{.106\cdot .894}{.106\cdot .894+1899(.106-1/12)^2}<.09 .
+\]
+Here $p(1-p)/(p-1/12)^2$ decreases for $p>1/12$. The one-sided
+inequality follows by applying Markov to $(G-kp-b)^2$ at distance
+$a_0=k(p-1/12)$ below the mean, with $b=\Var G/a_0$.
+Using $\binom km\le(ek/m)^m$ in~\eqref{finite} gives
+$S\ge m\log(m^2/(e^2 k))-6\log m+1$.
+For $m\ge150$ we have $6\log m-1\le .3m$ by monotonicity of the
+difference. Now $(11/4)^2\,2^{.3}/.082^2<1400$ and $e<11/4$,
+giving the claim.
 \end{proof}
 
 \section{A shorter construction for shuffled edges}\label{insert}
@@ -760,7 +838,7 @@ uniformly shuffled mask.
 Use $L=\lfloor(s-2)/94000\rfloor$. For $L\ge1$ and worst-case
 error at most $1/3$ the random insertion model requires
 \[
- S\ge 4L+18L\log L .
+ S\ge 22L+20L\log L .
 \]
 \end{prop}
 \begin{proof}
@@ -812,26 +890,38 @@ Substituting the two rows below gives the indicated rational bounds.
  \text{good among candidates} &34&y&27&.4&<.06
 \end{array}
 \]
-It follows that $\delta\le .7(.09)^L+.4(.06)^L<1/8$.
+It follows that $\delta\le .7(.09)^L+.4(.06)^L<.09$.
 
 \sub{Space}
 Equation~\eqref{finite}, $26L\le m\le27L$ and $\binom rm\le2^r$ give
 \[
- S\ge26L\log(26L/e)-34L-8\log(27L)-8 .
+ S\ge26L\log(26L/e)-34L-6\log(27L)+1 .
 \]
-Use $26\log(26/e)-34-8\log27-8>4$ and $\log L\ge0$ to obtain
-the displayed bound.
+For $L\ge1$ we have $6\log(27L)-1\le L(6\log 27-1)+6\log L$.
+Since $26\log(26/e)-34-6\log27+1>22$ and $26L-6\ge20L$,
+this gives the displayed bound.
 \end{proof}
 
-The same selection has exponentially small failure probability and
-$m/s\to27/94000$. Section~\ref{post} now gives the insertion rate in
-Theorem~\ref{gmain}. The two numerical starting sizes are sufficient
-for the stated inequalities. Neither is a threshold for the underlying
-decision problem. To give their scale, the unrounded right side of
-\eqref{finite} is between 24 and 25 bits at $s=94\,002$ for insertions
-($r=34,m=27$) and between 90 and 91 bits at $s=3\,000\,000$ for masks
-($r=1943,m=161$). These values follow by comparing
-$m!/(256\binom rm m^8)$ with the adjacent powers of two.
+\sub{Asymptotic rate}
+For the asymptotic bound we can dispense with the candidate list.
+Use $B_0=[k]$, $r=k$, $k=\lfloor(s-2)/(4d)\rfloor$, and mark
+each slot early with probability $\theta$. The order is still
+uniform. Given $\pi$, tests for different indices use disjoint
+independent slots. Their common success probability is exactly
+$4d\, b_2(\theta,t)$. For $c<\beta<b_2(\theta,t)$ and $m$ the largest
+odd integer at most $\beta s$, a binomial tail bound gives failure
+probability $\exp(-\Omega(s))$. Section~\ref{post} gives the claimed
+insertion rate using $\theta=2/3$, $t=23$. The choice $\theta=3/5$,
+$t=15$ will also be useful for a fixed ownership probability.
+
+The finite examples instead use the smaller description counts in
+Proposition~\ref{finiteinsert} and the variance estimate in
+Proposition~\ref{finitecut}. At $s=94\,002$ for insertions
+($r=34,m=27$) the right side of~\eqref{finite} is between 43 and
+44 bits. At $s=3\,000\,000$ for masks ($r=1943,m=161$) it is
+between 114 and 115 bits. These values follow by comparing
+$2m!/(\binom rm m^6)$ with adjacent powers of two. The two sizes are
+sufficient for the examples, with no claim of optimality.
 
 \section{A matroid application to two circuits}\label{circuitssec}
 Write $C_m$ for a circuit of size $m$. A representation of it is unique
@@ -847,7 +937,8 @@ flow space with edges oriented from left to right, the orthogonal
 complement of the incidence row space.
 
 \begin{cor}\label{circuits}
-Let $m,n\ge3$, $s=\min(m,n)$ and $D=(m-1)(n-1)$. In the mask model the
+Let $m,n\ge3$, $s=\min(m,n)$ and $D=(m-1)(n-1)$.
+At fixed worst-case error $\eps<1/2$ in the mask model, the
 optimal one-pass space for testing independence, spanning or being a
 basis in $C_m\otimes C_n$ is $\Theta_\eps(s\log s)$ bits as $s$ grows.
 The lower bound holds at size $D$ with rank $D$ or $D-1$.
@@ -1041,11 +1132,9 @@ Since $|f|\le1$, with $w=\lambda/(2\lambda+1)$ we obtain
 This is H\"older with $2w+w/\lambda=1$. Substituting~\eqref{budget}
 and averaging over the fixed coins proves~\eqref{strong}.
 
-Finally take $\lambda=\log(m/(128rH_m))$. If $\lambda\ge2$ and
-$L\le\lambda m/32$, then $\lambda r h_\lambda\le m/(64\ln 2)$.
-Since $2\lambda+1\le5\lambda/2$, the bound in~\eqref{strong} is at
-most $2^{-m/3}$. For $r=o(m/\log m)$ this choice of $\lambda$
-diverges and is asymptotic to $\log(m/(r\log m))$, as required.
+Finally, put $\lambda=\log(m/(32rH_m))$. For $r=o(m/\log m)$
+this diverges and is asymptotic to $\log(m/(r\log m))$. The calculation
+in the next lemma with $B=1$ gives the claimed exponential bound.
 \end{proof}
 
 \subsection{Permutations with prescribed classes}\label{classes}
@@ -1058,9 +1147,9 @@ into at most $B$ matched classes, with the two classes in each match
 of equal size. Fix the partitions publicly. Choose independent uniform
 bijections within the matches, independently for all maps and of $X,Y$.
 Then~\eqref{strong} holds with $B h_\lambda$ in place of $h_\lambda$.
-In particular the absolute correlation is at most $2^{-m/3}$ if
+In particular the absolute correlation is at most $2^{-m/10}$ if
 \begin{equation}\label{threshold}
- \lambda=\log\frac{m}{128BrH_m}\ge2,\qquad L\le\lambda m/32 .
+ \lambda=\log\frac{m}{32BrH_m}\ge4,\qquad L\le 3\lambda m/4 .
 \end{equation}
 \end{lemma}
 \begin{proof}
@@ -1087,8 +1176,13 @@ $D_i=N_i Q_i(U_i)$. The input mass $\prod_i N_i^{-1}$ cancels
 $\prod_i N_i$ in~\eqref{budget}. The transcript still restricts the two
 players to a product and $Q_r$ is uniform on its remaining support.
 Thus~\eqref{weight} and both parity products use $B h_\lambda$
-throughout. Finally $\lambda r B h_\lambda\le m/(64\ln 2)$ under
-\eqref{threshold}, giving the stated exponent as in Lemma~\ref{ip}.
+throughout. For the numerical claim, $\lambda r B h_\lambda\le
+m/(16\ln 2)<m/10$ under~\eqref{threshold}. Hence
+\[
+ \frac{L-\lambda m+\lambda r B h_\lambda}{2\lambda+1}
+ \le m\,\frac{-\lambda/4+1/10}{2\lambda+1}\le -m/10,
+\]
+where the last inequality is equivalent to $\lambda\ge4$.
 \end{proof}
 
 \section{Routing through a prescribed order}\label{routing}
@@ -1133,7 +1227,7 @@ and the rest as exclusive sets, with $\alpha=1/3$ and $u=2p-1$.
 
 \sub{A word of multiplicity at most $q$}
 Fix the tape, including the input-independent word. Append one ignored
-read of each omitted address. With $N=s^2$ and $D=4q^2$, partition
+read of each omitted address. With $N=s^2$ and $D=2q^2+1$, partition
 the resulting word into $D$ intervals of length at most
 $\lceil qN/D\rceil$, allowing empty intervals. Give each interval an
 independent fair color. An address $i$ touching the set $J_i$ of
@@ -1143,24 +1237,28 @@ by Bob. Both have mean $\mu=N2^{-q}$.
 
 Each ordered pair with disjoint interval sets contributes $4^{-q}$
 to $\E[X_*Y_*]$. The others contribute zero. Each address shares
-an interval with at most $q\lceil qN/D\rceil\le N/4+q$ addresses,
-including itself. For $q<N/4$ this gives $\E[X_*Y_*]>\mu^2/2$.
+an interval with at most $q\lceil qN/D\rceil\le N/2-N/(2D)+q$
+addresses, including itself. For $N>2qD$, as holds eventually in
+part~(d), this gives $\E[X_*Y_*]>\mu^2/2$.
 If $\min(X_*,Y_*)\le\mu/4$ always held, then
 $X_*Y_*\le(\mu/4)(X_*+Y_*)$, a contradiction in expectation.
 Fix a coloring with both counts at least $\mu/4$. Take
 \[
- \alpha=2^{-q-2},\qquad W=2^{q+3},\qquad u=4q^2+1 .
+ \alpha=2^{-q-2},\qquad W=2^{q+3},\qquad u=D=2q^2+1 .
 \]
-Simulate the intervals of each color locally. Combine consecutive
-intervals of one color and add dummy messages as needed for Alice to
-start and Bob to output. This costs at most $u\lceil S\rceil$ bits.
+Combine consecutive intervals of one color. For $v$ alternating runs
+the state crosses $v-1$ boundaries. Add a dummy message if Bob starts
+and a final message if Alice finishes. For odd $v$ exactly one extra
+message is needed. For even $v$ we have $v\le D-1$, so even two fit.
+Pad in pairs to exactly $u$ messages at cost at most $u\lceil S\rceil$
+bits. Empty messages suffice for padding.
 The split depends only on the word.
 
 \subsection{Two pairs of paths per source}
 In all four cases set
 \begin{equation}\label{routing-scales}
- h=48rW,\qquad k=\left\lfloor\frac{s-2}{16+8h}\right\rfloor,\qquad
- K=2hk,\qquad m=\lfloor k/32\rfloor .
+ h=16rW,\qquad k=\left\lfloor\frac{s-2}{16+8h}\right\rfloor,\qquad
+ K=2hk,\qquad m=\lfloor k/8\rfloor .
 \end{equation}
 We use $k/\log s\to\infty$, checked below. In particular
 $m=\Theta(k)=\Theta(s/(rW))$. Use Section~\ref{graph} with $t=1$
@@ -1239,13 +1337,15 @@ with parameter $\rho=1/(2h)$. For a single composition,
 \]
 since $k=K\rho$ is a mode. Conditioning on the sum gives exactly the
 uniform positive composition. Before conditioning, both lengths at a
-source are at least $h$ with probability $(1-\rho)^{2h-2}>1/4$.
-By Chernoff the probability of fewer than $k/8$ such sources is at
-most $\exp(-k/32)$. Conditioning on both sums multiplies this bound
-by at most $[2h(K+1)]^2$, leaving $\exp(-\Omega(k))$.
+source are at least $h$ with probability $(1-\rho)^{2h-2}>1/e>1/3$,
+using $\ln(1-x)\ge-x/(1-x)$. By the multiplicative Chernoff bound,
+the probability of fewer than $k/4$ such sources is at most
+$\exp(-k/96)$. Conditioning on both sums multiplies this bound by
+at most $[2h(K+1)]^2$, leaving $\exp(-\Omega(k))$ since $h,K\le s$
+and $k/\log s\to\infty$.
 
 \sub{Fresh tests}
-Fix the lengths and $\pi$. Consider the first $n=\lfloor k/8\rfloor$
+Fix the lengths and $\pi$. Consider the first $n=\lfloor k/4\rfloor$
 sources of the required lengths and truncate each search to its first
 $h$ positions. A completed truncated search also succeeds without
 truncation. For insertions each new test succeeds with probability
@@ -1253,20 +1353,20 @@ $1/W$ conditionally on all previous tests. For masks the tests expose
 pairs of fresh vertex labels. We control depletion without conditioning
 on a future density event.
 
-The potential tests use a fixed set of $M=4hn\le s/16$ positions
+The potential tests use a fixed set of $M=4hn\le hk\le s/8$ positions
 on each side. For either exclusive set of density $p_*\ge\alpha$,
 give each label on a side weight equal to its degree in that set
 divided by $s$. The weights lie in $[0,1]$ and have mean $p_*$.
 Their sum $Z$ on the $M$ positions satisfies
 \[
  \E\exp(Z)\le(1+(e-1)p_*)^M,\qquad
- \Pr[Z>p_*s/4]\le\exp(-p_*s/8).
+ \Pr[Z>p_*s/4]\le\exp(-p_*s/32).
 \]
 For the first inequality, the mean product of $M$ exponentiated
 weights sampled without replacement is at most the $M$th power of
 their mean, by Maclaurin's inequality for elementary symmetric means.
 Use $e^x\le1+(e-1)x$ on $[0,1]$. The second inequality follows by
-Markov and $(e-1)/16<1/8$.
+Markov and $1/4-(e-1)/8>1/32$.
 
 Monitor the four running sums (two sets and two sides) on exposed
 positions. Until a threshold is exceeded, at most half the original
@@ -1275,23 +1375,32 @@ vertices. The next pair is uniform on the remaining Cartesian product,
 so the conditional success probability is at least $\alpha/2\ge1/W$.
 In an auxiliary process declare every later test successful after a
 threshold violation. The probability of any change is at most
-$4\exp(-\alpha s/8)$, since each exposed set lies in the fixed set
+$4\exp(-\alpha s/32)$, since each exposed set lies in the fixed set
 of positions and all weights are nonnegative.
 
 \sub{Counting successes}
 Each full window succeeds conditionally with probability at least
-$1-(1-1/W)^W\ge1-e^{-1}$. Thus a two-window attempt succeeds with
-probability greater than $1/3$. Each attempt advances by at most
-$2W$, so $24r$ full attempts fit unless the $2r$ steps are already
-complete. Using a fresh uniform random number to realize each
-conditional trial couples the count up to that target from below
-with $\operatorname{Bin}(24r,1/3)$ stopped at $2r$. The probability
-of missing the target is at most $\exp(-9r/4)$ by Chernoff.
-For $r\ge3$ the union bound over the two pairs is less than $1/4$.
-The same conditional coupling across sources gives at least $m$
-successes except with probability $\exp(-\Omega(k))$, since
-$m\le n/4$. In the mask case $k=O(\alpha s)$, so the depletion error
-fits this bound as well.
+$1-(1-1/W)^W\ge1-e^{-1}$. Two full windows therefore give success probability at least
+$(1-e^{-1})^2>3/8$ per attempt. Each attempt advances by at most
+$2W$, so $8r$ full attempts fit unless the $2r$ steps are already
+complete. The same lower bound applies after any history. Using fresh
+uniform numbers for the conditional trials couples the successes from
+below with $Z_0\sim\operatorname{Bin}(8r,3/8)$ stopped at $2r$.
+Markov's inequality applied to $2^{-Z_0}$ gives
+\[
+ \Pr[Z_0<2r]\le 2^{2r-1}(13/16)^{8r}.
+\]
+For both pairs together the failure probability is at most
+$[4(13/16)^8]^r<.45$ for $r\ge3$. Thus each of the $n$ sources
+succeeds conditionally with probability at least $.55$. As $m\le n/2$,
+the same coupling and Chernoff give probability at most $\exp(-n/440)$
+of too few successes. The total selection failure is at most
+\[
+ [2h(K+1)]^2 e^{-k/96}+e^{-n/440}
+   +\begin{cases}0&\text{for insertions},\\
+     4e^{-\alpha s/32}&\text{for masks}.\end{cases}
+\]
+For masks $k=O(\alpha s)$, so all terms are $\exp(-\Omega(k))$.
 \end{proof}
 
 \subsection{What can be reconnected?}
@@ -1473,10 +1582,12 @@ The return pair must also match its own offset.}\label{tails}
 \end{figure}
 
 \sub{Search history}
-After an incoming cut the next attempt starts at $b+1$, now
-$b'+1$. Every failed attempt preceding the next success used full
-windows up to the point of failure. All positions it inspected are
-in the same piece. In the successful attempt the search stops on
+Suppose the incoming cuts were at $a,b$ and the outgoing cuts at
+$c,d$. Between them the retained odd positions are $a+1,\ldots,c-1$
+and $b+1,\ldots,d-1$ on the respective strands. Search resumes at
+$b+1$, now $b'+1$. Every failed attempt preceding the next success
+used a full window on the strand where it failed. All positions
+tested in these attempts therefore belong to the retained intervals. In the successful attempt the search stops on
 the first strand as soon as it finds the first mark, then looks
 only on the second through the second mark. The same tests therefore
 succeed at the translated positions. A truncated final window causes
@@ -1488,7 +1599,8 @@ remain exactly $I$.
 \sub{Counting}
 Following the joins recovers $\pi$, both compositions and the
 auxiliary numberings. Each occurrence is specified by its level and
-number. Reading the strands restores the labels in their original
+number, even when a fragment consists of a single even edge whose
+two endpoint labels have been erased. Reading the strands restores the labels in their original
 roles and all insertion slot colors and ranks. These operations invert
 the cutting procedure. All original samples have equal mass by the
 uniform choices of compositions, permutation, labels, numberings
@@ -1548,15 +1660,15 @@ law of Lemma~\ref{route-reconnect}. With $r$ odd, the owners of
 the input maps are exactly the owners prescribed by the search.
 
 In the first two messages Alice and Bob send their placement indices
-for masks. For insertions Alice sends a dummy bit. In both cases Bob
-includes all $2k$ control bits in his message, chosen as follows.
-
-Bob puts $X,Y$ at the coordinates of $x_I,y_J$ in increasing index
-order. He fills all other coordinates with independent fair bits,
-except for one designated coordinate outside $J$ which enforces even
-parity of $y$. This is possible since $m<k$, and gives the exact
-independent control laws because any $m$ coordinates of a uniform
-even string are uniform. The map from the ordered sources to the
+for masks. For insertions Alice sends a dummy bit. In either case
+Bob sends only the $2m$ bits $X,Y$ for the controls. The record $F$
+already fixes $I,J$. Both parties place $X,Y$ in $x_I,y_J$ in
+increasing index order. Use independent public fair bits, fresh
+given $F$, for all other coordinates except one fixed position
+outside $J$ in $y$. Set that bit to enforce even parity. It exists
+because $m<k$. This is a bijection from the $2k-1$ independent bits
+to all control pairs with even $y$, independent of the joins.
+The map from the ordered sources to the
 ordered targets is
 \[
  P=B_1^{-1}\cdots B_r^{-1} A_r\cdots A_1 .
@@ -1582,8 +1694,8 @@ and guess. The total communication is at most
 \begin{equation}\label{simcost}
  L_{\rm tot}\le
  \begin{cases}
- L+2k+1 & \text{for insertions},\\
- L+2k+2(T+m+1) & \text{for masks}.
+ L+2m+1 & \text{for insertions},\\
+ L+2m+2(T+m+1) & \text{for masks}.
  \end{cases}
 \end{equation}
 
@@ -1600,7 +1712,7 @@ applicable, and $2^{-k}$ for the mixture correction. Thus whenever
 \eqref{threshold} holds for $L_{\rm tot}$, success on $\mathcal D_s$
 is at most
 \[
- \tfrac12+2^{-m/3}/2+\exp(-\Omega(m)).
+ \tfrac12+2^{-m/10}/2+\exp(-\Omega(m)).
 \]
 This comparison uses no assumption about graph success at any
 individual record. For a random mask word we finally average over
@@ -1625,8 +1737,8 @@ $p=o(\sqrt{s/\log s})$ we have $\log m=\Theta(\log s)$ and
 \[
  \lambda=\log\frac{s}{p^2\log s}+O(1)\longrightarrow\infty .
 \]
-Rounding and setup cost $O(p+k)=O(m)$. The stated limit on $S$
-therefore gives $L_{\rm tot}\le\lambda m/32$ for a small enough $c$.
+Rounding and setup cost $O(p+m)=O(m)$. The stated limit on $S$
+therefore gives $L_{\rm tot}\le3\lambda m/4$ for a small enough $c$.
 
 \sub{(b) Replaying one mask order}
 Here $r=2p+1$, $W=6$ and $m=\Theta(s/p)$. Apply the fixed-density
@@ -1638,14 +1750,14 @@ $q^2 8^q\log s=o(s)$ implies $\log m=\Theta(\log s)$ and
 \[
  \lambda=\log\frac{s}{q^2 8^q\log s}+O(1)\longrightarrow\infty .
 \]
-The extra cost including rounding is $O(k+q)=O(m)$. The space
+The extra cost including rounding is $O(m+q)=O(m)$. The space
 threshold in (c) makes $uS$ at most a sufficiently small constant
 times $\lambda m$.
 
 \sub{(d) Arbitrary mask words}
-Now $r=4q^2+3$, $W=2^{q+3}$ and $m=\Theta(s/(q^2 2^q))$. Under
+Now $r=2q^2+3$, $W=2^{q+3}$ and $m=\Theta(s/(q^2 2^q))$. Under
 $q^3=o(\log s)$ we have $\lambda\sim\log s$. The extra cost is
-$O(rm\log(2W)+k)=O(q^3m)=o(m\log s)$. The simulated state costs
+$O(rm\log(2W)+m)=O(q^3m)=o(m\log s)$. The simulated state costs
 at most $O(q^2(S+1))$ over all messages, giving~\eqref{threshold}
 at the space threshold in (d).
 
@@ -1653,6 +1765,27 @@ Take the smallest of the four sufficient absolute constants. In
 each case the exponent in the error term is of order $m$, as claimed.
 \end{proof}
 
+
+\sub{Two finite examples}
+For two passes $r=5$ and $u=3$. The following choices in
+\eqref{routing-scales} give success below $1/2+2^{-800}$ on
+$\mathcal D_s$ for every classical algorithm using at most $S$ bits.
+Here $s$ counts vertices per side.
+\[
+\begin{array}{l|rrrrr}
+ & W &h&m&s&S\\\hline
+ \text{replay}&2&160&2^{17}&1\,358\,954\,498&32\,768\\
+ \text{fresh shuffles}&4&320&2^{20}&21\,609\,054\,210&262\,144
+\end{array}
+\]
+Indeed $k=8m$, $n=2m$, $B=W^2$ and $H_m\le1+\ln m$.
+Using $\ln 2<.694$ gives $m\ge512BrH_m$, hence $\lambda\ge4$.
+The total cost is at most $3S+2m+1\le3m$. Each of the two insertion
+failure terms in Lemma~\ref{route-selection} is below $2^{-850}$,
+since $2h(K+1)<2^{43}$, $k\ge2^{20}$ and $n\ge2^{18}$.
+Adding $2^{-m/10}/2$ and $2^{-k}$ proves the claim. These examples
+bound the full simulation, including the probability of a failed
+search. They do not estimate the smallest admissible graph sizes.
 
 \section{One pass with quantum memory}\label{quantum}
 
@@ -1665,11 +1798,11 @@ information kept for later use towards the space bound.
 
 In a one-way protocol Alice sends a single register $Q$ of dimension
 $q\le 2^S$ to Bob. Take $\kappa=1$ for streaming and for one-way
-communication without prior entanglement. Take $\kappa=2$ for one-way
-communication with an arbitrary prior shared state, with no dimension
-bound. The state may depend on the public coins and the fixed cut,
-and is independent of the inputs given these data. Local computation
-and public coins are free.
+communication with no shared state or with a separable shared state.
+Take $\kappa=2$ for an arbitrary shared state, with no dimension
+bound. The prior state may depend on the public coins and a fixed
+cut. Given these, it is independent of the input graph and any
+random edge assignment. Local computation and public coins are free.
 
 \begin{theorem}\label{qmain}
 For either promise, Theorem~\ref{gmain} holds with $S$ measured in
@@ -1678,11 +1811,11 @@ For every fixed $0<\alpha\le 1/2$ and every cut in
 Theorem~\ref{cut}, success on $\mathcal D_s$ is at most
 $1/2+\exp(-\Omega_\alpha(s))$ whenever
 $\kappa S\le c_\alpha s\log s$, uniformly in the prior state.
-For $\lfloor 3s^2/5\rfloor$ early addresses one may use any fixed
-$c<1/18528$ in place of $c_\alpha$. If each present edge
-independently goes to Alice with probability $3/5$ and to Bob
-otherwise, with each player seeing only its own edges, one may use any fixed $c<27/94000$. In the latter two
-bounds the exponent may depend on $c$.
+The two explicit mask rates in Theorem~\ref{cut} also hold with this
+factor $\kappa$. If present edges go independently to Alice with
+probability $2/3$ or $3/5$ and to Bob otherwise, with each player
+seeing only its own edges, the respective rates are any fixed
+$0<c<1/2030$ or $0<c<1/2130$. The exponent may depend on $c$.
 \end{theorem}
 
 \begin{proof}
@@ -1690,6 +1823,7 @@ We prove~\eqref{bound} with $2^{\kappa S}$ in place of $2^S$.
 It suffices to treat finite-dimensional prior states. After fixing
 the public coins, normalized projections onto products of finite
 local subspaces approximate any prior density operator in trace norm.
+Local projections preserve separability, including after normalization.
 The change in any answer probability is at most this norm difference,
 and the bound below is uniform in both local dimensions.
 We use the pretty good measurement for guessing an entire input
@@ -1749,10 +1883,18 @@ average, we obtain
 \]
 
 \sub{Counting nearby outcomes}
-Without prior entanglement every $\rho_\sigma$ is bounded above by
-$I_Q$. With prior entanglement the marginal $\omega_B$ is the same
-for all $\sigma$, since Alice acts locally by a trace-preserving
-channel. In a basis of $Q$ write $R_{ii}$ for the diagonal blocks
+The marginal $\omega_B$ is common to all $\sigma$, since Alice
+acts by a local trace-preserving channel. With a separable prior
+the resulting state has the form
+$\rho_\sigma=\sum_j w_j\alpha_j\otimes\beta_j$ for probabilities
+$w_j$ and density operators $\alpha_j,\beta_j$. Hence
+\[
+ \rho_\sigma\preceq I_Q\otimes\sum_j w_j\beta_j
+     =I_Q\otimes\omega_B ,
+\]
+using $\alpha_j\preceq I_Q$. This includes a trivial $B$.
+For an arbitrary prior we need one more factor of $q$.
+In a basis of $Q$ write $R_{ii}$ for the diagonal blocks
 of $\rho_\sigma$. Then
 \[
   \rho_\sigma\preceq q\sum_i |i\rangle\langle i|\otimes R_{ii}
@@ -1843,7 +1985,8 @@ the edges of all untouched components. Applying the quantum count
 above with $r=k$, say $h=\lfloor m/2\rfloor$, and the mixture
 correction of Section~\ref{graph} gives the bound for one merger.
 
-For masks take a cut halfway through the order. For insertions or
+For masks take $\lfloor s^2/2\rfloor$ early addresses, so
+$\alpha=1/3$ suffices even for odd $s$. For insertions or
 fair edge ownership one can use the slots of Section~\ref{insert}
 with independent fair marks. Each test then succeeds with probability
 $2^{-4}(1/4)^5$ independently for fixed $\pi$. The same exponential
@@ -1899,11 +2042,17 @@ short protocols, the parity condition, and numerical tests of quantum
 measurements. They illustrate parts of the arguments. The bounds for
 all input sizes and protocols rely on the proofs.
 
+The accompanying Lean~4 file verifies the local lane action of
+Lemma~\ref{paths}, the complement and parity identities in
+Lemma~\ref{count}, and the translation of offsets and window
+inequalities in Lemma~\ref{route-reconnect}. It does not formalize
+the counting, probability, communication or quantum arguments.
+
 \section*{AI methodology}
 ChatGPT and Codex assisted with the constructions, proofs, literature
 searches, drafting, revision and finite checks. Other model runs
 reviewed intermediate arguments and suggested changes. The author is
-responsible for the manuscript. No formal verification or external
+responsible for the manuscript. No full formalization or external
 peer review is claimed.
 
 \begin{thebibliography}{99}

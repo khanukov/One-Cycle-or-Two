@@ -1,10 +1,10 @@
 # Reproduction and release
 
-This repository contains the manuscript by Dmitry Khanukov, its LaTeX source and submission archive, and nineteen finite Python suites with reference logs.
+This repository contains the manuscript by Dmitry Khanukov, its LaTeX source and submission archive, and twenty-four finite Python suites with reference logs.
 
 ## Local checks
 
-Use Python 3.10+ with assertions enabled. The reference logs were produced with CPython 3.12.16. The default test command uses only the standard library. The separate quantum suite requires NumPy (tested with 2.3.5). For the document build, install pdfLaTeX, Latin Modern, the AMS packages, microtype, hyperref, graphicx, xcolor, pdfinfo and pdftotext. On Ubuntu the dependencies can be installed with the following commands.
+Use Python 3.10+ with assertions enabled. The reference logs were produced with CPython 3.12.16. The default test command uses only the standard library. The two separate quantum suites require NumPy (tested with 2.3.5). For the document build, install pdfLaTeX, Latin Modern, the AMS packages, microtype, hyperref, graphicx, xcolor, pdfinfo and pdftotext. On Ubuntu the dependencies can be installed with the following commands.
 
 ~~~sh
 sudo apt-get update
@@ -15,7 +15,7 @@ make verify
 | Target | What it checks |
 |---|---|
 | make check | SHA-256 manifest, source ZIP, metadata consistency, bibliography keys and local README links |
-| make test | Twelve current, one auxiliary and five historical suites compared to the tracked logs. See [coverage](checks/COVERAGE.md). |
+| make test | Sixteen current, one auxiliary and five historical suites compared to the tracked logs. See [coverage](checks/COVERAGE.md). |
 | make paper | Three passes of pdfLaTeX for each variant in a temporary directory, author metadata and agreement of the body text |
 | make verify | All three steps above, also run by GitHub Actions |
 | make quantum | Optional floating-point checks of quantum inequalities against the reference log, run separately from CI |
@@ -23,6 +23,17 @@ make verify
 The named paper is [paper/One-Cycle-or-Two.pdf](paper/One-Cycle-or-Two.pdf). The build reads [the source archive](paper/One-Cycle-or-Two-arXiv.zip) and [the review wrapper](paper/blind.tex). It writes build/main.pdf and build/blind.pdf. The review copy omits the byline and author metadata. Citations and repository links may still identify the author.
 
 The reference build uses SOURCE_DATE_EPOCH=1798502400 and TeX Live 2025/dev on Debian. Different TeX installations can change line breaks, page counts and binary PDF hashes. The checksum manifest covers the committed files. Recompiled PDFs are tested separately.
+
+## Local formal checks
+
+Install Lean 4.19.0 through Elan and run the following from the repository root.
+
+~~~sh
+elan toolchain install "$(cat lean/lean-toolchain)"
+make lean
+~~~
+
+The local checks need only the Lean standard library. The workflow runs them separately from **make verify**. It prints the axiom dependencies and fails on a compilation error or a placeholder proof. See [the coverage map](checks/COVERAGE.md) for the scope. To run the optional numerical checks, install NumPy and use **make quantum**.
 
 ## Release v1.0.0
 

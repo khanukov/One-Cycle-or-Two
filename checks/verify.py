@@ -5,7 +5,8 @@ import sys
 
 BASE = Path(__file__).resolve().parent
 CURRENT = ("switch", "decoder", "replica", "variance", "slots", "bounds", "cographic",
-           "profile", "weighted", "likelihood", "window", "integration")
+           "profile", "weighted", "likelihood", "window", "integration",
+           "records", "classes", "closures", "budget")
 AUXILIARY = ("gate",)
 HISTORICAL = ("graph", "route", "construction", "suffix", "posterior")
 
@@ -27,6 +28,7 @@ if __name__ == "__main__":
         raise SystemExit("Use Python 3.10+ with assertions")
     if sys.argv[1:] == ["--quantum"]:
         check("quantum")
+        check("prior")
         raise SystemExit(0)
     if sys.argv[1:]:
         raise SystemExit("Optional argument: --quantum")

@@ -16,7 +16,7 @@ For every fixed positive number of passes, deciding graph connectivity on N vert
 
 For p passes replaying one uniform shuffle the lower bound is Ω((s/p²) log(s/(p² log s))) for p = o(√(s/log s)). Below a sufficiently small multiple of this space the advantage on uniformly labelled graphs with a fair choice of shape is exponentially small in s/p. Independent shuffles and input-independent mask words both have superlinear lower bounds for q = floor(c log₂ log₂ s) with fixed 0 < c < 1.
 
-The proof controls the likelihood of a transcript for iterated permutations and matches the offsets of cuts on pairs of paths. A separate one-pass argument gives explicit rates for classical and quantum memory and extends to prescribed lists of cycle lengths.
+The proof controls the likelihood of a transcript for iterated permutations and matches the offsets of cuts on pairs of paths. A separate one-pass argument gives explicit rates for classical and quantum memory and extends to prescribed lists of cycle lengths. The paper includes two finite examples for two passes. The companion repository contains finite tests and local Lean 4 proofs for the lane action, parity and window identities.
 
 Keywords
 graph streaming, random order, space complexity, connectivity, cycle detection, communication complexity, multipass streaming, quantum streaming

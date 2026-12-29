@@ -1,0 +1,10 @@
+m 2 parity-slice deviations (even m only) 2
+m 3 parity-slice deviations (even m only) 0
+m 4 parity-slice deviations (even m only) 18
+m 5 parity-slice deviations (even m only) 0
+m 6 parity-slice deviations (even m only) 450
+m 7 parity-slice deviations (even m only) 0
+single 20 ensembles passed
+separable 20 ensembles passed
+quantum 20 ensembles passed
+compressed 20 ensembles passed

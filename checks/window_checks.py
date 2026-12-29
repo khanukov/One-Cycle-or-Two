@@ -187,7 +187,7 @@ def coloring_audit():
     from random import Random
     rng = Random(56)
     count = 0
-    for q, d, size in ((1, 4, 10), (2, 9, 22), (3, 12, 48)):
+    for q, d, size in ((1, 3, 10), (2, 9, 42), (3, 12, 48)):
         for _ in range(6):
             # Synthetic padded words may miss some addresses before padding.
             word = [i for i in range(size) for _ in range(rng.randrange(q+1))]

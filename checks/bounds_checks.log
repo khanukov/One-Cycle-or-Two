@@ -1,2 +1,7 @@
-Present edges: both rational moment bounds, L=1..100, 25 bits at s=94002
-Mask: density, variance and rounding at k=1900..101900, 91 bits at s=3000000
+j=4, theta=1/2, t=42: rate exceeds 1/11600
+j=4, theta=3/5, t=128: rate exceeds 1/14400
+j=2, theta=2/3, t=23: rate exceeds 1/2030
+j=2, theta=3/5, t=15: rate exceeds 1/2130
+Rank-weighted count through m=4999 and success-mass negative control passed
+Present edges: both rational moment bounds, L=1..100, 44 bits at s=94002
+Mask: density, variance and rounding at k=1900..101900, 115 bits at s=3000000

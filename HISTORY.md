@@ -1,10 +1,29 @@
 # What changed on 29 December 2026
 
+## Tighter constants and local proof checks
+
+Relative to [a8ae0dc](https://github.com/khanukov/One-Cycle-or-Two/tree/a8ae0dc136b92fd84f65e52e2c1b321ad5d077df), the asymptotic results concern the same models, promises and pass ranges. The following are improvements to sufficient constants and verification coverage.
+
+| Quantity | Earlier | Revised |
+|---|---:|---:|
+| One-pass rate, shuffled insertions | $27/94000$ | $1/2030$ |
+| One-pass rate, mask order | $1/18528$ | $1/11600$ |
+| Insertion example at $s=94{,}002$, whole bits | 25 | 44 |
+| Mask example at $s=3{,}000{,}000$, whole bits | 91 | 115 |
+| Search horizon $h$ | $48rW$ | $16rW$ |
+| Selected sources $m$ | $\lfloor k/32\rfloor$ | $\lfloor k/8\rfloor$ |
+| Transmitted control bits | $2k$ | $2m$ |
+| Mask intervals for multiplicity $q$ | $4q^2$ | $2q^2+1$ |
+
+Section 3 retains the success probability and uses a weighted rank count at finite sizes. The asymptotic estimates allow the density and number of switches to vary independently of the finite examples. Sections 7–8 trade a weaker exponential factor ($2^{-m/10}$ in place of $2^{-m/3}$) for a larger communication budget. With the old setup and $L_{\rm tot}\le\lambda m/32$, even a zero-bit insertion state required $\lambda>2048$ in that argument. The new sufficient conditions allow $\lambda=4$ with room for data. This comparison concerns sufficient parameter choices.
+
+Section 9 gives the common operator bound for a separable prior with a nontrivial receiver register. The repository also includes [local Lean proofs](lean/GraphCore.lean) and [additional finite checks](checks/COVERAGE.md).
+
 ## Connectivity and growing numbers of fresh shuffles
 
 The [earlier multipass draft](https://github.com/khanukov/One-Cycle-or-Two/tree/61ffa85b24a8062dcdeac55c06cc0502261d8144) already gave the fixed-pass result on the graph promises. The new title and corollary make explicit its consequence for connectivity at every vertex count. The corollary uses at most three extra leaf edges. It is a consequence of the promised lower bound.
 
-Theorem 3(c,d) now quantifies the dependence on a growing number of fresh shuffles and on the maximum multiplicity of a mask address. Instead of synchronizing all four strands, the proof searches two pairs in windows and matches their offsets. Lemma 13 handles the resulting public classes of bijections. Section 8 counts valid completions, bounds the cost of assigning labels and treats the four regimes separately. The added figures illustrate an index and a single exchange of tails. The previous one-pass rates are unchanged.
+Theorem 3(c,d) now quantifies the dependence on a growing number of fresh shuffles and on the maximum multiplicity of a mask address. Instead of synchronizing all four strands, the proof searches two pairs in windows and matches their offsets. Lemma 13 handles the resulting public classes of bijections. Section 8 counts valid completions, bounds the cost of assigning labels and treats the four regimes separately. The added figures illustrate an index and a single exchange of tails. That revision retained the preceding one-pass rates.
 
 ## Earlier one-pass change
 

@@ -51,14 +51,18 @@ The first numeric column gives a sufficient asymptotic rate. For **each fixed** 
 
 | Model | Rate ceiling used in Theorem 1 | Example $s$ per side | Lower bound at that size |
 |---|---:|---:|---:|
-| Uniform insertions | $27/94000$ | 94,002 | 25 bits |
-| Any input-independent mask order | $1/18528$ | 3,000,000 | 91 bits |
+| Uniform insertions | $1/2030$ | 94,002 | 44 bits |
+| Any input-independent mask order | $1/11600$ | 3,000,000 | 115 bits |
 
-These small finite bounds illustrate the losses in the proof. Neither the coefficients nor the sufficient starting sizes are claimed optimal.
+The asymptotic coefficients and finite examples use different choices of cut and chain length. Section 3 gives the general rate formula. The finite proof counts nearby permutations by rank and keeps the probability of successful selection in Cauchy–Schwarz.
+
+**Two passes.** The simulation transmits $2m$ control bits. The rest come from public randomness and a parity constraint. For $r$ messages, at most $B$ classes per bijection and harmonic number $H_m$, it suffices that $\lambda=\log_2(m/(32BrH_m))\ge4$ and the total communication is at most $3\lambda m/4$. The resulting correlation is at most $2^{-m/10}$.
+
+Section 8 gives two finite examples on the promised graphs. For two passes the advantage is below $2^{-800}$ with at most 32,768 bits at $s=1{,}358{,}954{,}498$ for replay, or 262,144 bits at $s=21{,}609{,}054{,}210$ for fresh shuffles. These include the probability of a failed search. All these thresholds are sufficient, with no optimality claim.
 
 ## Reproduction and status
 
-Run **make verify** with the dependencies in [BUILD.md](BUILD.md). It checks [file hashes](SHA256SUMS), runs twelve current, one auxiliary and five historical standard-library suites against their logs, and builds named and anonymous PDFs from the submission archive. Run **make quantum** with NumPy for a separate numerical suite. The [coverage notes](checks/COVERAGE.md) describe the examples and negative controls. The paper discloses AI assistance. [Lean checks](lean/GraphCore.lean) address local identities only. No full formalization or external peer review is claimed.
+Run **make verify** with the dependencies in [BUILD.md](BUILD.md). It checks [file hashes](SHA256SUMS), runs sixteen current, one auxiliary and five historical standard-library suites against their logs, and builds named and anonymous PDFs from the submission archive. Run **make quantum** with NumPy for two additional numerical suites. Run **make lean** with the pinned toolchain for the local identities. The [coverage notes](checks/COVERAGE.md) describe the examples and negative controls. The paper discloses AI assistance. [Lean checks](lean/GraphCore.lean) address local identities only. No full formalization or external peer review is claimed.
 
 ## Citation and history
 

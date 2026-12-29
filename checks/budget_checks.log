@@ -1,0 +1,4 @@
+Public control completions: 300 choices, 512 equiprobable pairs each
+Alternating runs: 10747200 start/length combinations for q=1..200
+W=2, s=1358954498, h=160, m=131072, S=32768: advantage below 2^(-800)
+W=4, s=21609054210, h=320, m=1048576, S=262144: advantage below 2^(-800)

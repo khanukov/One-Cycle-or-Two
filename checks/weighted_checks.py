@@ -229,16 +229,16 @@ def symmetric_case(power):
 
 
 def parameter_cases():
-    # Integer exponents below log2(m/(128*r*H_m)), using H_m <= 1 + log2 m
+    # Integer exponents below log2(m/(32*r*H_m)), using H_m <= 1 + log2 m
     # for dyadic m. Certify the bound on the exact cycle moment in bits.
     for bits, r in ((14, 1), (18, 7), (22, 17), (26, 31)):
         m = 1 << bits
-        power = (m // (128 * r * (1 + bits))).bit_length() - 1
-        assert power >= 2
+        power = (m // (32 * r * (1 + bits))).bit_length() - 1
+        assert power >= 4
         moment = comb(m + 2**power - 1, m)**2
-        budget = power * m // 32
+        budget = 3 * power * m // 4
         log_bound = budget + r * moment.bit_length() - power * m
-        assert 3 * log_bound <= -(2 * power + 1) * m
+        assert 10 * log_bound <= -(2 * power + 1) * m
 
 
 if __name__ == "__main__":

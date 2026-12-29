@@ -45,7 +45,7 @@ def main():
         seen.add(name)
         actual = hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
         require(actual == digest, f"Checksum mismatch for {name}")
-    required = {p.relative_to(ROOT).as_posix() for sub in ("checks", "paper", "metadata", "scripts")
+    required = {p.relative_to(ROOT).as_posix() for sub in ("checks", "paper", "metadata", "scripts", "lean")
                 for p in (ROOT / sub).rglob('*') if p.is_file() and '__pycache__' not in p.parts and p.suffix not in (".aux", ".out")
                 and not (sub == "paper" and p.name in {"main.pdf", "blind.pdf", "main.log", "blind.log"})}
     require(required <= seen, "Missing checksums for " + str(sorted(required - seen)))

@@ -17,13 +17,19 @@ The paper proves exponentially small advantage below explicit space rates on a f
 
 The tradeoff for a growing pass count is open. There is no claim about adaptive queries or multiple quantum passes.
 
+### Quantitative bounds and verification
+
+- For one pass the sufficient rates for exponentially small advantage are any fixed positive coefficient below 1/2030 for shuffled insertions or 1/11600 for masks, multiplying s log₂ s. At worst-case error 1/3 the finite count gives at least 44 and 115 whole bits at s = 94,002 and 3,000,000 respectively.
+- The multipass simulation sends 2m control bits using public completion. Shorter searches and a larger communication budget give two explicit finite two-pass examples in Section 8.
+- Lean 4 checks local identities from Lemmas 4, 6 and 15. The new tests include exhaustive reconnections, restricted permutation protocols, unequal cycle lengths, shared quantum states and exact inequalities for the constants.
+
 ### Files
 
-- **One-Cycle-or-Two.pdf** is the 24-page manuscript.
+- **One-Cycle-or-Two.pdf** is the full 26-page manuscript.
 - **One-Cycle-or-Two-arXiv.zip** contains the self-contained LaTeX source in main.tex.
 - **cite-this-work.bib** gives the manuscript citation.
 - **SHA256SUMS** covers the three files above.
 
-Run **make verify** in the repository to check the package, run twelve current, one auxiliary and five historical finite suites, and rebuild both PDF variants. Run **make quantum** with NumPy for the additional numerical tests. The [coverage map](https://github.com/khanukov/One-Cycle-or-Two/blob/main/checks/COVERAGE.md) and [revision history](https://github.com/khanukov/One-Cycle-or-Two/blob/main/HISTORY.md) explain the tests and change of proof.
+Run **make verify** in the repository to check the package, run sixteen current, one auxiliary and five historical finite suites, and rebuild both PDF variants. Run **make quantum** with NumPy for the additional numerical tests. The [coverage map](https://github.com/khanukov/One-Cycle-or-Two/blob/main/checks/COVERAGE.md) and [revision history](https://github.com/khanukov/One-Cycle-or-Two/blob/main/HISTORY.md) explain the tests and change of proof.
 
-The paper discloses AI assistance and makes no claim of formal verification or external peer review. The [companion tensor manuscript](https://github.com/khanukov/Tensor-Matroid-Streaming) has its own citation.
+The paper discloses AI assistance. Run **make lean** for the eight local declarations and their axiom reports. The main probability and communication arguments are proved on paper. No full formalization or external peer review is claimed. The [companion tensor manuscript](https://github.com/khanukov/Tensor-Matroid-Streaming) has its own citation.
