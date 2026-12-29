@@ -1,10 +1,17 @@
-New upload
-Use a separate Zenodo record. Upload only One-Cycle-or-Two.pdf.
-https://github.com/khanukov/One-Cycle-or-Two/releases/download/v1.0.0/One-Cycle-or-Two.pdf
+Published Zenodo preprint
+https://zenodo.org/records/25763170
+
+File
+One-Cycle-or-Two.pdf
+https://zenodo.org/records/25763170/files/One-Cycle-or-Two.pdf?download=1
+MD5  70374ecbfd8de3adb8e9ac55e03b4714
 SHA-256  8256b9cc9864bbf4764d637c55bf1f3a318e8a06f6192543cfa07b66139ed5f9
 
 Digital Object Identifier
-No. Request a new DOI for the preprint.
+10.5281/zenodo.25763170
+
+All versions
+https://doi.org/10.5281/zenodo.25763169
 
 Resource type
 Publication / Preprint

@@ -43,8 +43,8 @@ A new draft request updates an existing draft only when its assets and notes mat
 
 ## Zenodo records
 
+The [preprint, version 1.0.0](https://doi.org/10.5281/zenodo.25763170) is available under CC BY 4.0. Its only file is the [named release PDF](https://github.com/khanukov/One-Cycle-or-Two/releases/download/v1.0.0/One-Cycle-or-Two.pdf). The [preprint metadata](metadata/Zenodo-preprint.txt) include the Zenodo MD5 and release SHA-256 checksums. The [JSON metadata](metadata/Zenodo-preprint.json) link the preprint to the software through **Is supplemented by**.
+
 [Software v1.0.0](https://doi.org/10.5281/zenodo.25761199) archives the tagged repository under MIT. The root [.zenodo.json](.zenodo.json) describes GitHub software releases. The release assets and their checksums remain fixed.
 
-For the separate preprint, use a new Zenodo upload with the [named release PDF](https://github.com/khanukov/One-Cycle-or-Two/releases/download/v1.0.0/One-Cycle-or-Two.pdf) as its only file. The [form fields](metadata/Zenodo-preprint.txt) and [deposit metadata](metadata/Zenodo-preprint.json) describe the same submission under CC BY 4.0. Request a new DOI. Under Related works, select **Is supplemented by** and enter the software DOI with resource type **Software**.
-
-Once Zenodo publishes the preprint, use its DOI in the preferred citation in [CITATION.cff](CITATION.cff), the manuscript [BibTeX entry](paper/cite-this-work.bib) and the README. Keep the archive DOI on the software citation.
+Use [CITATION.cff](CITATION.cff) or the [two BibTeX entries](paper/cite-this-work.bib) on the main branch for citations with the published DOIs.

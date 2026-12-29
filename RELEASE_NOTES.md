@@ -25,7 +25,7 @@ The tradeoff for a growing pass count is open. There is no claim about adaptive 
 
 ### Citation
 
-Zenodo preserves [One Cycle or Two — Reproducibility Materials, v1.0.0](https://doi.org/10.5281/zenodo.25761199) as software under the MIT license. The [current BibTeX file](https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/cite-this-work.bib) provides separate citations for the paper and the archive.
+Cite [the Zenodo preprint, version 1.0.0](https://doi.org/10.5281/zenodo.25763170) for the results (CC BY 4.0). Zenodo preserves [One Cycle or Two — Reproducibility Materials, v1.0.0](https://doi.org/10.5281/zenodo.25761199) as software under the MIT license. The [current BibTeX file](https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/cite-this-work.bib) provides separate citations for the paper and the archive.
 
 ### Files
 

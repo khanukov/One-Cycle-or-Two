@@ -20,4 +20,4 @@ Optional cross-list
 cs.CC, quant-ph
 
 Comments
-26 pages. Software, source files, finite checks and local Lean 4 proofs are archived at https://doi.org/10.5281/zenodo.25761199
+26 pages. Preprint https://doi.org/10.5281/zenodo.25763170. Software, source files, finite checks and local Lean 4 proofs are archived at https://doi.org/10.5281/zenodo.25761199
