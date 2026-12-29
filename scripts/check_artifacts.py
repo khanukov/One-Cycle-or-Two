@@ -1,5 +1,6 @@
 """Check packaging, cross-references and the file manifest, not theorems."""
 import hashlib
+from html import escape
 import json
 from pathlib import Path
 import re
@@ -36,6 +37,37 @@ def check_paper(folder, archive, metadata, citations):
     print(f"{folder} archive, metadata and {len(bib)} bibliography keys agree")
 
 
+def check_deposit(archive, cff, pdf):
+    """Keep the manuscript separate from its supporting software release."""
+    fields = read("metadata/Zenodo-preprint.txt")
+    paper = json.loads(read("metadata/Zenodo-preprint.json"))["metadata"]
+    doi = "10.5281/zenodo.25761199"
+    software, preferred = cff.split("preferred-citation:", 1)
+    manuscript_bib, archive_bib = read("paper/cite-this-work.bib").split("@misc{", 1)
+    require(archive["upload_type"] == "software" and archive["license"] == "mit"
+            and f'doi: "{doi}"' in software and f"doi = {{{doi}}}" in archive_bib
+            and doi not in preferred and doi not in manuscript_bib
+            and doi not in paper.get("doi", ""), "Software DOI must identify only the archive")
+    require(paper["upload_type"] == "publication" and paper["publication_type"] == "preprint"
+            and paper["access_right"] == "open" and paper["license"] == "cc-by-4.0"
+            and paper["creators"] == archive["creators"] and paper["title"] in preferred
+            and paper["keywords"] == archive["keywords"], "Preprint metadata mismatch")
+    require({"identifier": doi, "relation": "isSupplementedBy", "resource_type": "software"}
+            in paper["related_identifiers"], "Missing link to the supporting software")
+    description = fields.split("\nDescription\n", 1)[1].split("\n\nLicense\n", 1)[0]
+    require(paper["description"] == "\n".join(
+        f"<p>{escape(p, quote=False)}</p>" for p in description.split("\n\n")
+    ), "Preprint descriptions differ")
+    for item in (paper["title"], paper["creators"][0]["orcid"], *paper["keywords"],
+                 "Publication date\n" + paper["publication_date"], "Version\n" + paper["version"],
+                 "CC BY 4.0",
+                 "Is supplemented by", doi, hashlib.sha256((ROOT / pdf).read_bytes()).hexdigest()):
+        require(item in fields, f"Missing or outdated Zenodo form value: {item}")
+    for name in ("README.md", "RELEASE_NOTES.md", "metadata/arXiv-metadata.txt"):
+        require(f"https://doi.org/{doi}" in read(name), "Missing software DOI in " + name)
+    print("Preprint fields, release PDF and software citation agree")
+
+
 def main():
     seen = set()
     for line in read("SHA256SUMS").splitlines():
@@ -52,14 +84,16 @@ def main():
     print(f"Verified {len(seen)} SHA-256 checksums")
 
     check_paper("paper", "One-Cycle-or-Two-arXiv.zip", "metadata/arXiv-metadata.txt",
-                ["CITATION.cff", "metadata/Zenodo-preprint.txt", ".zenodo.json"])
+                ["CITATION.cff", "metadata/Zenodo-preprint.txt", "metadata/Zenodo-preprint.json",
+                 ".zenodo.json"])
     cff = read("CITATION.cff")
     pdf = "paper/One-Cycle-or-Two.pdf"
-    url = "https://github.com/khanukov/One-Cycle-or-Two/blob/main/" + pdf
+    url = "https://github.com/khanukov/One-Cycle-or-Two/blob/v1.0.0/" + pdf
     require(pdf in seen and url in cff and url in read("paper/cite-this-work.bib"),
             "Check the paper path in both citations")
     require((ROOT / pdf).read_bytes().startswith(b"%PDF-"), "Missing PDF header")
     record = json.loads(read(".zenodo.json"))
+    check_deposit(record, cff, pdf)
     require(record["title"] in cff and len(record["creators"]) == 1 and
             record["creators"][0]["orcid"] in cff, "Creator or archive title mismatch")
     for link in re.findall(r"\]\(([^)]+)\)", read("README.md")):

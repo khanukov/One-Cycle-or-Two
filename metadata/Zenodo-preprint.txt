@@ -1,29 +1,64 @@
+New upload
+Use a separate Zenodo record. Upload only One-Cycle-or-Two.pdf.
+https://github.com/khanukov/One-Cycle-or-Two/releases/download/v1.0.0/One-Cycle-or-Two.pdf
+SHA-256  8256b9cc9864bbf4764d637c55bf1f3a318e8a06f6192543cfa07b66139ed5f9
+
+Digital Object Identifier
+No. Request a new DOI for the preprint.
+
 Resource type
 Publication / Preprint
 
 Title
 Tight Space Bounds for Graph Connectivity in Random-Order Streams
 
+Publication date
+2026-12-29
+
 Creator
-Khanukov, Dmitry
-ORCID 0000-0002-2693-4835
+Family name: Khanukov
+Given names: Dmitry
+ORCID: 0000-0002-2693-4835
+
+Description
+Keeping a component label for each vertex of an undirected graph uses O(N log N) bits. We show that deciding connectivity alone requires Θ(N log N) bits when the edges arrive in uniformly random order. This holds for every fixed positive number of passes and every fixed worst-case error below 1/2, whether each pass replays the same order or uses an independent shuffle.
+
+The lower bound holds even for bipartite graphs with two known sides of s vertices each. For even s, the algorithm only has to distinguish one cycle of length 2s from two cycles of length s. Another hard case is a Hamilton path versus a path and a disjoint cycle.
+
+For p = o(√(s/log s)) passes replaying one shuffle, the space lower bound is Ω((s/p²) log(s/(p² log s))) bits. Below a sufficiently small multiple of this bound, success is at most 1/2 + exp(−Ω(s/p)) when the two shapes are equally likely and vertex labels are uniform within each side. We also obtain superlinear bounds for q = ⌊c log₂ log₂ s⌋ independent shuffles or at most q reads per address in an input-independent membership mask order, for any fixed 0 < c < 1.
+
+Four paths encode a permuted inner product. Matching the offsets of cuts on pairs of paths preserves the conditional law of the reconnections. A likelihood estimate bounds the advantage in the resulting communication problem. A separate argument gives tight one-pass bounds for quantum memory with a classical stream and extends to prescribed lists of cycle lengths.
+
+Supplementary materials include the LaTeX source, finite tests and local Lean 4 proofs. https://doi.org/10.5281/zenodo.25761199
+
+License
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Visibility
+Public
+
+Keywords and subjects
+graph streaming
+random order
+space complexity
+connectivity
+cycle detection
+communication complexity
+multipass streaming
+quantum streaming
 
 Language
 English
 
-Description
-For every fixed positive number of passes, deciding graph connectivity on N vertices in a uniformly shuffled edge insertion stream costs Θ(N log N) bits at fixed worst-case error below one half. The order can be replayed or independently redrawn. A hard special case on a known bipartition with s vertices per side, s even, asks whether there is one cycle of length 2s or two cycles of length s. The result also holds for a Hamilton path versus a path and a disjoint cycle.
+Version
+1.0.0
 
-For p passes replaying one uniform shuffle the lower bound is Ω((s/p²) log(s/(p² log s))) for p = o(√(s/log s)). Below a sufficiently small multiple of this space the advantage on uniformly labelled graphs with a fair choice of shape is exponentially small in s/p. Independent shuffles and input-independent mask words both have superlinear lower bounds for q = floor(c log₂ log₂ s) with fixed 0 < c < 1.
+Related works
+Relation: Is supplemented by
+Identifier scheme: DOI
+Identifier: 10.5281/zenodo.25761199
+Resource type: Software
 
-The proof controls the likelihood of a transcript for iterated permutations and matches the offsets of cuts on pairs of paths. A separate one-pass argument gives explicit rates for classical and quantum memory and extends to prescribed lists of cycle lengths. The paper includes two finite examples for two passes. The companion repository contains finite tests and local Lean 4 proofs for the lane action, parity and window identities.
-
-Keywords
-graph streaming, random order, space complexity, connectivity, cycle detection, communication complexity, multipass streaming, quantum streaming
-
-Supplementary materials
-https://github.com/khanukov/One-Cycle-or-Two
-
-Related manuscript
+Companion manuscript (for reference only)
 One-Pass Space and Decision Diagrams for Tensor Products of Vector Configurations
 https://github.com/khanukov/Tensor-Matroid-Streaming

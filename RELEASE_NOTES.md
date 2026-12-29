@@ -23,11 +23,15 @@ The tradeoff for a growing pass count is open. There is no claim about adaptive 
 - The multipass simulation sends 2m control bits using public completion. Shorter searches and a larger communication budget give two explicit finite two-pass examples in Section 8.
 - Lean 4 checks local identities from Lemmas 4, 6 and 15. The new tests include exhaustive reconnections, restricted permutation protocols, unequal cycle lengths, shared quantum states and exact inequalities for the constants.
 
+### Citation
+
+Zenodo preserves [One Cycle or Two — Reproducibility Materials, v1.0.0](https://doi.org/10.5281/zenodo.25761199) as software under the MIT license. The [current BibTeX file](https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/cite-this-work.bib) provides separate citations for the paper and the archive.
+
 ### Files
 
 - **One-Cycle-or-Two.pdf** is the full 26-page manuscript.
 - **One-Cycle-or-Two-arXiv.zip** contains the self-contained LaTeX source in main.tex.
-- **cite-this-work.bib** gives the manuscript citation.
+- **cite-this-work.bib** in the release gives the original manuscript citation.
 - **SHA256SUMS** covers the three files above.
 
 Run **make verify** in the repository to check the package, run sixteen current, one auxiliary and five historical finite suites, and rebuild both PDF variants. Run **make quantum** with NumPy for the additional numerical tests. The [coverage map](https://github.com/khanukov/One-Cycle-or-Two/blob/main/checks/COVERAGE.md) and [revision history](https://github.com/khanukov/One-Cycle-or-Two/blob/main/HISTORY.md) explain the tests and change of proof.

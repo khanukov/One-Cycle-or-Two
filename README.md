@@ -1,6 +1,8 @@
 # Tight Space Bounds for Graph Connectivity in Random-Order Streams
 
-**Dmitry Khanukov** · Manuscript of 29 December 2026
+**Dmitry Khanukov** · 29 December 2026 · [Release v1.0.0](https://github.com/khanukov/One-Cycle-or-Two/releases/tag/v1.0.0)
+
+[Reproducibility archive on Zenodo](https://zenodo.org/records/25761199) · **[Software DOI 10.5281/zenodo.25761199](https://doi.org/10.5281/zenodo.25761199)** · [MIT](LICENSE)
 
 [Paper](paper/One-Cycle-or-Two.pdf) · [LaTeX](paper/main.tex) · [Source ZIP](paper/One-Cycle-or-Two-arXiv.zip) · [BibTeX](paper/cite-this-work.bib) · [Test coverage](checks/COVERAGE.md)
 
@@ -66,7 +68,9 @@ Run **make verify** with the dependencies in [BUILD.md](BUILD.md). It checks [fi
 
 ## Citation and history
 
-Use the [manuscript citation](paper/cite-this-work.bib) for the result and [CITATION.cff](CITATION.cff) for the package. [arXiv metadata](metadata/arXiv-metadata.txt) and [preprint metadata](metadata/Zenodo-preprint.txt) are available for submission.
+Cite the [manuscript](https://github.com/khanukov/One-Cycle-or-Two/blob/v1.0.0/paper/One-Cycle-or-Two.pdf) for the mathematical results. If you use the code, Lean proofs or logs, also cite [One Cycle or Two — Reproducibility Materials, v1.0.0](https://doi.org/10.5281/zenodo.25761199). The DOI above identifies the software archive.
+
+[Both BibTeX entries](paper/cite-this-work.bib) · [Citation File Format](CITATION.cff) · [arXiv metadata](metadata/arXiv-metadata.txt) · [Zenodo preprint fields](metadata/Zenodo-preprint.txt) · [Deposit JSON](metadata/Zenodo-preprint.json)
 
 The graph result grew out of an appendix to a combined manuscript. Its [first standalone version](https://github.com/khanukov/Tensor-Matroid-Streaming/tree/2d7f8ded07fa7f84765233ccf44bd12529758813/graph), the [one-pass version](https://github.com/khanukov/One-Cycle-or-Two/tree/dc4868bb8d83a25630ae26b7a9bcf0fe6f107af2) and the [earlier graph draft](https://github.com/khanukov/One-Cycle-or-Two/tree/0d7df55a33ec4e592ce3ddf1a03dfa5bf237e28a) document that history. [Revision notes](HISTORY.md) explain the change of proof. The companion paper [One-Pass Space and Decision Diagrams for Tensor Products of Vector Configurations](https://github.com/khanukov/Tensor-Matroid-Streaming) treats bounded component ranks. Neither proof relies on the other.
 

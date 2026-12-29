@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the manuscript for the theorems and this repository for the computational checks."
+message: "Cite the manuscript for the results. Cite this Zenodo software archive for the verification materials."
 type: software
 title: "One Cycle or Two — Reproducibility Materials"
 authors:
@@ -8,8 +8,12 @@ authors:
     orcid: "https://orcid.org/0000-0002-2693-4835"
 repository-code: "https://github.com/khanukov/One-Cycle-or-Two"
 license: MIT
+version: "1.0.0"
+date-released: "2026-12-29"
+doi: "10.5281/zenodo.25761199"
 abstract: >-
-  Python checks and reference outputs for parity switches, posterior counts, slot orders, cut estimates, finite bounds, cographic ranks,
+  The archive contains LaTeX sources, local Lean 4 proofs, Python checks and reference outputs
+  for parity switches, posterior counts, slot orders, cut estimates, finite bounds, cographic ranks,
   iterated permutations, window searches, reconnections, cycle lengths and quantum measurements
   in Tight Space Bounds for Graph Connectivity in Random-Order Streams.
 keywords:
@@ -23,11 +27,12 @@ keywords:
   - quantum streaming
 preferred-citation:
   type: unpublished
+  status: preprint
   title: "Tight Space Bounds for Graph Connectivity in Random-Order Streams"
   authors:
     - family-names: Khanukov
       given-names: Dmitry
       orcid: "https://orcid.org/0000-0002-2693-4835"
   year: 2026
-  url: "https://github.com/khanukov/One-Cycle-or-Two/blob/main/paper/One-Cycle-or-Two.pdf"
+  url: "https://github.com/khanukov/One-Cycle-or-Two/blob/v1.0.0/paper/One-Cycle-or-Two.pdf"
   notes: "Manuscript of 29 December 2026."

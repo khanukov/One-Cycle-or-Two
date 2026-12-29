@@ -1,0 +1,36 @@
+{
+  "metadata": {
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "title": "Tight Space Bounds for Graph Connectivity in Random-Order Streams",
+    "creators": [
+      {
+        "name": "Khanukov, Dmitry",
+        "orcid": "0000-0002-2693-4835"
+      }
+    ],
+    "publication_date": "2026-12-29",
+    "version": "1.0.0",
+    "language": "eng",
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "description": "<p>Keeping a component label for each vertex of an undirected graph uses O(N log N) bits. We show that deciding connectivity alone requires Θ(N log N) bits when the edges arrive in uniformly random order. This holds for every fixed positive number of passes and every fixed worst-case error below 1/2, whether each pass replays the same order or uses an independent shuffle.</p>\n<p>The lower bound holds even for bipartite graphs with two known sides of s vertices each. For even s, the algorithm only has to distinguish one cycle of length 2s from two cycles of length s. Another hard case is a Hamilton path versus a path and a disjoint cycle.</p>\n<p>For p = o(√(s/log s)) passes replaying one shuffle, the space lower bound is Ω((s/p²) log(s/(p² log s))) bits. Below a sufficiently small multiple of this bound, success is at most 1/2 + exp(−Ω(s/p)) when the two shapes are equally likely and vertex labels are uniform within each side. We also obtain superlinear bounds for q = ⌊c log₂ log₂ s⌋ independent shuffles or at most q reads per address in an input-independent membership mask order, for any fixed 0 &lt; c &lt; 1.</p>\n<p>Four paths encode a permuted inner product. Matching the offsets of cuts on pairs of paths preserves the conditional law of the reconnections. A likelihood estimate bounds the advantage in the resulting communication problem. A separate argument gives tight one-pass bounds for quantum memory with a classical stream and extends to prescribed lists of cycle lengths.</p>\n<p>Supplementary materials include the LaTeX source, finite tests and local Lean 4 proofs. https://doi.org/10.5281/zenodo.25761199</p>",
+    "keywords": [
+      "graph streaming",
+      "random order",
+      "space complexity",
+      "connectivity",
+      "cycle detection",
+      "communication complexity",
+      "multipass streaming",
+      "quantum streaming"
+    ],
+    "related_identifiers": [
+      {
+        "identifier": "10.5281/zenodo.25761199",
+        "relation": "isSupplementedBy",
+        "resource_type": "software"
+      }
+    ]
+  }
+}
